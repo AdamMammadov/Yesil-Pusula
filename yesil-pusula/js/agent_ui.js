@@ -127,7 +127,15 @@
     if (out.message) addAgent(out.message);
     if (out.status === 'need_input' && out.pending) addQuestion(out.pending);
     if (out.status === 'need_approval' && out.pending) addApproval(out.pending);
-    if (out.status === 'done') addSys('Agent finished the task.' + (S.state.artifacts.summary ? ' ' + S.state.artifacts.summary : ''));
+    if (out.status === 'done') {
+      /* The closing line is built from the engine's result, not from the model's free text,
+         so that no number on screen comes from the language model. */
+      var rs = S.state.result, a = S.state.artifacts, line = 'Agent finished the task.';
+      if (rs) line += ' CBAM cost ' + eur(rs.actual.cost_eur) + ' with actual data vs ' + eur(rs.deflt.cost_eur) + ' with the EU default.';
+      if (a.letter_sent) line += ' Supplier data request approved (sending simulated).';
+      if (a.report) line += ' EU data file ready to download.';
+      addSys(line);
+    }
     if (out.status === 'error') addSys('Error: ' + (out.error || 'unknown'));
     $('sayBox').classList.toggle('hidden', !S.started);
     renderAll();
