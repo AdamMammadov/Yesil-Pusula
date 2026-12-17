@@ -65,7 +65,7 @@ async function execute(state, call, files, model, clock) {
           var r = T.ingestExtraction(state, doc.id, ex.extraction);
           r.ms = Date.now() - t0;
           job.results.push(r);
-          clock.log.push({ kind: 'read', name: 'read ' + doc.name, summary: r.doc_type + ', ' + r.items + (r.items === 1 ? ' value' : ' values') +
+          clock.log.push({ kind: 'read', name: 'read ' + doc.name + (ex.model ? ' (' + ex.model + ')' : ''), summary: r.doc_type + ', ' + r.items + (r.items === 1 ? ' value' : ' values') +
             (r.needs_confirmation ? ', ' + r.needs_confirmation + ' to confirm' : '') + (r.duplicate_of ? ', duplicate of ' + r.duplicate_of : ''), ms: r.ms });
         } catch (e) {
           if (e.rateLimited) { state.retry_after = e.retryAfter; clock.log.push({ kind: 'wait', name: 'wait', summary: e.message + '; retrying in ' + e.retryAfter + ' s' }); return { yield: true }; }

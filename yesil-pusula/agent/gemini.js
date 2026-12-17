@@ -44,7 +44,7 @@ async function post(model, key, body, thinking) {
     if (r.status === 429 || r.status === 503) {
       var wait = r.status === 503 ? 5 : retryDelay(json || {});
       if (attempt === 0 && wait <= 4) { await sleep(wait * 1000); continue; }
-      throw softError('rate limited', Math.min(Math.max(wait, 5), 60));
+      throw softError('rate limited', Math.min(Math.max(wait, 2), 60));
     }
     /* A model that does not accept the thinking setting: retry once without it. */
     if (r.status === 400 && payload.generationConfig && payload.generationConfig.thinkingConfig && /thinking/i.test(text)) {
@@ -58,11 +58,14 @@ async function post(model, key, body, thinking) {
   throw softError('model busy', 10);
 }
 
-function create(key, modelName, thinking) {
+function create(key, modelName, thinking, extractName) {
   var model = modelName || 'gemini-3.5-flash-lite';
   var level = thinking || 'low';
+  /* Documents are read with a second small model: free-tier limits are counted per model,
+     so the planner and the reader do not wait for each other. Falls back to the main model. */
+  var extractModel = extractName || 'gemini-3.1-flash-lite';
   return {
-    mode: 'live', name: model, thinking: level,
+    mode: 'live', name: model, thinking: level, get reader() { return extractModel; },
     generate: async function (o) {
       var json = await post(model, key, {
         systemInstruction: { parts: [{ text: P.SYSTEM }] },
@@ -78,15 +81,22 @@ function create(key, modelName, thinking) {
       var f = o.file;
       var docPart = f.text !== undefined ? { text: 'DOCUMENT "' + o.doc.name + '" (spreadsheet converted to CSV):\n' + String(f.text).slice(0, 60000) }
         : { inlineData: { mimeType: f.mime, data: f.data } };
-      var json = await post(model, key, {
+      var req = {
         contents: [{ role: 'user', parts: [{ text: P.EXTRACT_PROMPT }, { text: 'File name: ' + o.doc.name }, docPart] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: P.EXTRACT_SCHEMA }
-      }, level);
+      };
+      var json;
+      try { json = await post(extractModel, key, req, level); }
+      catch (e) {
+        if (e.rateLimited || extractModel === model || !/Gemini (400|403|404)/.test(e.message)) throw e;
+        extractModel = model;
+        json = await post(model, key, req, level);
+      }
       var cand = json.candidates && json.candidates[0];
       var txt = cand && cand.content && cand.content.parts ? cand.content.parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join('') : '';
       var parsed;
       try { parsed = JSON.parse(txt); } catch (e) { throw new Error('extraction was not valid JSON'); }
-      return { extraction: parsed, usage: json.usageMetadata };
+      return { extraction: parsed, usage: json.usageMetadata, model: extractModel };
     },
     ping: async function (other) {
       var m = PING_MODELS.indexOf(other) > -1 ? other : model;

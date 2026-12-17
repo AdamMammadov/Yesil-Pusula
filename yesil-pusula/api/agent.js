@@ -8,7 +8,7 @@ var mock = require('../agent/mock.js');
 var MAX_BODY_CHARS = 4200000;
 
 function pickModel() {
-  if (process.env.GEMINI_API_KEY) return gemini.create(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL, process.env.GEMINI_THINKING);
+  if (process.env.GEMINI_API_KEY) return gemini.create(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL, process.env.GEMINI_THINKING, process.env.GEMINI_EXTRACT_MODEL);
   if (process.env.AGENT_MOCK === '1') return mock.create();
   return null;
 }
@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   var model = pickModel();
   if (req.method === 'GET') {
-    var info = { ok: !!model, mode: model ? model.mode : 'unconfigured', model: model ? model.name : null, thinking: model && model.thinking || null };
+    var info = { ok: !!model, mode: model ? model.mode : 'unconfigured', model: model ? model.name : null, thinking: model && model.thinking || null, reader: model && model.reader || null };
     /* /api/agent?ping=1 measures one tiny model call, to check latency after a configuration change */
     if (model && model.ping && req.query && req.query.ping) {
       try { info.ping = await model.ping(String(req.query.model || '')); } catch (e) { info.ping = { error: String(e.message || e).slice(0, 200) }; }

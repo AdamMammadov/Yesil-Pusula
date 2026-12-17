@@ -106,13 +106,22 @@ function ingestExtraction(state, docId, ex) {
   }
 
   /* Facts about the installation and the product */
+  /* Facts about OUR installation come only from our own production report. A supplier declaration
+     describes the supplier's product and country (CN 7207 billets), never ours: found in a live run,
+     where the billet CN replaced the product CN 7208 and the CBAM cost was computed for the wrong product. */
   var cf = ex.company_facts || {};
-  if (cf.product_cn && !state.facts.product_cn) state.facts.product_cn = String(cf.product_cn).replace(/\s/g, '');
-  if (cf.product_description && !state.facts.product_description) state.facts.product_description = cf.product_description;
-  if (cf.production_route && !state.facts.route_text) state.facts.route_text = cf.production_route;
-  if (cf.country && !state.facts.country) state.facts.country = COUNTRY[String(cf.country).toLowerCase().trim()] || null;
-  if (cf.company && !state.facts.company) state.facts.company = cf.company;
-  if (ex.customer && !state.facts.company) state.facts.company = ex.customer;
+  var own = ex.doc_type === 'production_report';
+  function setOwn(key, val) {
+    if (val === undefined || val === null || val === '') return;
+    if (own && state.facts[key + '_source'] !== 'user') { state.facts[key] = val; state.facts[key + '_source'] = 'production_report'; }
+    else if (!state.facts[key] && ex.doc_type !== 'supplier_declaration') { state.facts[key] = val; state.facts[key + '_source'] = ex.doc_type; }
+  }
+  setOwn('product_cn', cf.product_cn ? String(cf.product_cn).replace(/\s/g, '') : null);
+  setOwn('product_description', cf.product_description);
+  setOwn('route_text', cf.production_route);
+  setOwn('country', cf.country ? COUNTRY[String(cf.country).toLowerCase().trim()] || null : null);
+  setOwn('company', cf.company);
+  if (ex.customer && !state.facts.company && ex.doc_type !== 'production_report') state.facts.company = ex.customer;
 
   var pre = ex.precursor;
   if (pre && pre.see_direct !== undefined && pre.see_direct !== null && pre.see_direct !== '') {
@@ -178,6 +187,7 @@ function setFact(state, args) {
   var v = args.value;
   if (args.name === 'country') v = COUNTRY[String(v).toLowerCase().trim()] || String(v).toUpperCase();
   state.facts[args.name] = args.name === 'year' ? Number(v) : v;
+  state.facts[args.name + '_source'] = 'user';
   return { fact: args.name, value: state.facts[args.name] };
 }
 

@@ -146,3 +146,20 @@ test('Model sayının yanına birim yazsa da doğru okunur; okunamayan tedarikç
   assert.strictEqual(out.error, 'cannot calculate yet');
   assert.ok(out.blocking.some(b => b.includes('precursor')));
 });
+
+test('Tedarikçi bəyannaməsindəki CN (kütük 7207) firmanın məhsul kodunu dəyişmir; sıra fərq etmir (canlı testdə bulunan 2. hata)', () => {
+  const g = JSON.parse(JSON.stringify(GT));
+  g['billet_supplier_declaration_H1.pdf'].company_facts = { company: 'Sample Billet Works LLC', product_cn: '720711', country: 'Türkiye', production_route: 'Scrap-EAF' };
+  const order = ['billet_supplier_declaration_H1.pdf'].concat(NAMES.filter(n => n !== 'billet_supplier_declaration_H1.pdf'));
+  const s = T.newState();
+  T.addDocuments(s, order.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  order.forEach((n, i) => T.ingestExtraction(s, 'd' + i, g[n]));
+  assert.strictEqual(s.facts.product_cn, '7208');
+  assert.strictEqual(s.facts.company, 'DEMO Çelik Sanayi Ltd. Şti.');
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s, { month: '2026-08' });
+  const out = T.calculateCbam(s);
+  assert.strictEqual(out.cbam_cost_default_eur, 439605);
+  assert.strictEqual(out.cbam_cost_actual_eur, 68432);
+});
