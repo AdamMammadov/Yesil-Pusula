@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
     var info = { ok: !!model, mode: model ? model.mode : 'unconfigured', model: model ? model.name : null, thinking: model && model.thinking || null };
     /* /api/agent?ping=1 measures one tiny model call, to check latency after a configuration change */
     if (model && model.ping && req.query && req.query.ping) {
-      try { info.ping = await model.ping(); } catch (e) { info.ping = { error: String(e.message || e).slice(0, 200) }; }
+      try { info.ping = await model.ping(String(req.query.model || '')); } catch (e) { info.ping = { error: String(e.message || e).slice(0, 200) }; }
     }
     return res.status(200).json(info);
   }

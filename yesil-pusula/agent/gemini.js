@@ -6,6 +6,7 @@
 var P = require('./prompts.js');
 var BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 var CALL_TIMEOUT_MS = 38000;
+var PING_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -87,10 +88,17 @@ function create(key, modelName, thinking) {
       try { parsed = JSON.parse(txt); } catch (e) { throw new Error('extraction was not valid JSON'); }
       return { extraction: parsed, usage: json.usageMetadata };
     },
-    ping: async function () {
+    ping: async function (other) {
+      var m = PING_MODELS.indexOf(other) > -1 ? other : model;
+      var out = { model: m };
       var t0 = Date.now();
-      var json = await post(model, key, { contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }] }, level);
-      return { ms: Date.now() - t0, usage: json.usageMetadata };
+      try { await fetch('https://generativelanguage.googleapis.com/', { method: 'GET' }); out.network_ms = Date.now() - t0; } catch (e) { out.network_error = String(e.message); }
+      var t1 = Date.now();
+      try {
+        var json = await post(m, key, { contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }] }, level);
+        out.model_ms = Date.now() - t1; out.usage = json.usageMetadata;
+      } catch (e) { out.model_ms = Date.now() - t1; out.error = String(e.message); }
+      return out;
     }
   };
 }
