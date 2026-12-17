@@ -7,7 +7,7 @@ const GT = require('../agent/samples/ground_truth.json');
 
 test('Yavaş model: bir istek zaman bütçesini aşınca iş yarıda saklanır ve sonraki istekte devam eder', async () => {
   const base = mock.create();
-  const slow = Object.assign({}, base, { extract: async (o) => { await new Promise(r => setTimeout(r, 120)); return base.extract(o); } });
+  const slow = Object.assign({}, base, { extract: async (o) => { await new Promise(r => setTimeout(r, 200)); return base.extract(o); } });
   const docs = Object.keys(GT).map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' }));
   const files = {}; docs.forEach(d => { files[d.id] = { mime: 'x', data: 'AA==' }; });
   let body = { documents: docs, files, input: { type: 'start', text: 'go' } };

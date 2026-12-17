@@ -98,9 +98,10 @@
       documents: S.docs.map(function (d) { return { id: d.id, name: d.name, mime: d.mime }; }) };
     try {
       for (var guard = 0; guard < 80; guard++) {
-        var t0 = Date.now();
+        S.reqStart = Date.now();
         var out = await post(body);
-        S.runMs += Date.now() - t0;
+        S.runMs += Date.now() - S.reqStart;
+        S.reqStart = null;
         absorb(out);
         if (out.status !== 'continue') break;
         if (out.retry_after) await countdown(out.retry_after);
@@ -153,7 +154,7 @@
     S.busy = b;
     if (b && !workNode) workNode = working('Agent is working...');
     if (!b && workNode) { workNode.remove(); workNode = null; }
-    ['startBtn', 'sampleBtn', 'sayBtn', 'resetBtn'].forEach(function (id) { $(id).disabled = b || (id === 'startBtn' && (S.started || !S.docs.length || S.mode === 'unconfigured')); });
+    ['startBtn', 'sampleBtn', 'demoBtn', 'sayBtn', 'resetBtn'].forEach(function (id) { $(id).disabled = b || ((id === 'startBtn' || id === 'demoBtn' || id === 'sampleBtn') && S.started) || (id === 'startBtn' && !S.docs.length) || ((id === 'startBtn' || id === 'demoBtn') && S.mode === 'unconfigured'); });
     $('fileIn').disabled = b;
   }
 
@@ -228,7 +229,6 @@
     var u = S.state ? S.state.usage : { calls: 0, input_tokens: 0, output_tokens: 0 };
     $('mCalls').textContent = u.calls;
     $('mTok').textContent = fmt(u.input_tokens) + ' / ' + fmt(u.output_tokens);
-    $('mTime').textContent = Math.round(S.runMs / 1000) + ' s';
     $('logBtn').disabled = !S.log.length;
   }
 
@@ -285,6 +285,15 @@
       k.appendChild(kpi('def', 'CBAM cost, EU default', eur(r.deflt.cost_eur), 'default ' + r.default_value + ' + ' + Math.round(r.markup * 100) + '% mark-up'));
       k.appendChild(kpi('sav', 'Saving with actual data', eur(r.saving_eur), Math.round(r.saving_eur / r.deflt.cost_eur * 100) + '% lower than default'));
       box.appendChild(k);
+      var bars = el('div', 'bars'), max = Math.max(r.deflt.cost_eur, r.actual.cost_eur, 1);
+      [['With EU default values', r.deflt.cost_eur, 'var(--def)'], ['With actual data (agent)', r.actual.cost_eur, 'var(--act)']].forEach(function (b) {
+        var row = el('div', 'bar'), tr = el('div', 'tr'), fl = el('div', 'fl');
+        fl.style.width = Math.max(1, b[1] / max * 100) + '%'; fl.style.background = b[2];
+        tr.appendChild(fl);
+        row.appendChild(el('span', null, b[0])); row.appendChild(tr); row.appendChild(el('span', 'num', eur(b[1])));
+        bars.appendChild(row);
+      });
+      box.appendChild(bars);
       if (r.inputs.q_pre === 'estimate') box.appendChild(el('div', 'cav', 'Supplier emissions data covers only part of the year. The other months use the same value as a provisional estimate, so the uncertainty range is wider until the supplier replies.'));
     }
     if (st.monthly) {
@@ -346,23 +355,65 @@
     XLSX.writeFile(wb, 'CBAM_data_' + st.monthly.year + '.xlsx');
   }
 
-  function renderAll() { renderDocs(); renderLog(); renderResult(); }
+  function secs() { return ((S.runMs + (S.reqStart ? Date.now() - S.reqStart : 0)) / 1000).toFixed(1) + ' s'; }
+  function renderClock() {
+    $('clock').textContent = S.started ? secs() : '';
+    $('mTime').textContent = secs();
+  }
+  setInterval(function () { if (S.busy) renderClock(); }, 200);
+
+  function renderSteps() {
+    var ol = $('steps'), st = S.state;
+    ol.innerHTML = '';
+    ol.classList.toggle('hidden', !S.started);
+    if (!S.started) return;
+    var docs = st ? st.documents : [], read = docs.filter(function (d) { return d.status !== 'unread'; }).length;
+    var allRead = docs.length > 0 && read === docs.length;
+    var blockers = st && st.monthly ? st.monthly.anomalies.filter(function (a) { return !st.monthly.acknowledged.some(function (k) { return k.month === a.month && k.code === a.code; }); }).length +
+      st.records.filter(function (r) { return r.status === 'needs_confirmation'; }).length : 0;
+    var p = st && st.pending, a = st ? st.artifacts : {};
+    var items = [
+      ['Read documents', docs.length ? read + ' / ' + docs.length : '', allRead ? 'done' : 'active'],
+      ['Check data', st && st.monthly ? (blockers ? blockers + ' to resolve' : 'no open issues') : '', st && st.monthly ? 'done' : (allRead ? 'active' : '')],
+      ['Your answers', p && p.type === 'question' ? 'waiting for you' : '', st && st.result ? 'done' : (p && p.type === 'question' ? 'wait' : '')],
+      ['Calculate', st && st.result ? st.result.embedded + ' tCO2e/t' : '', st && st.result ? 'done' : (st && st.monthly && !blockers ? 'active' : '')],
+      ['Your approvals', p && p.type === 'approval' ? 'waiting for you' : '', a.report ? 'done' : (p && p.type === 'approval' ? 'wait' : '')],
+      ['Package ready', a.report ? 'EU file ready' : '', st && st.done ? 'done' : '']
+    ];
+    items.forEach(function (it) {
+      var li = el('li', it[2]);
+      li.appendChild(el('b', null, it[0]));
+      li.appendChild(el('span', null, it[1] || ' '));
+      ol.appendChild(li);
+    });
+  }
+
+  function renderAll() { renderDocs(); renderLog(); renderResult(); renderSteps(); renderClock(); }
 
   /* ---------- wiring ---------- */
+  async function loadSamples() {
+    for (var i = 0; i < SAMPLES.length; i++) {
+      if (S.docs.some(function (d) { return d.name === SAMPLES[i]; })) continue;
+      var url = 'agent/samples/' + encodeURIComponent(SAMPLES[i]);
+      var r = await fetch(url);
+      if (!r.ok) throw new Error('could not load ' + SAMPLES[i]);
+      await addFile(SAMPLES[i], await r.blob(), url);
+    }
+  }
   $('sampleBtn').onclick = async function () {
     if (S.started) return;
     setBusy(true);
-    try {
-      for (var i = 0; i < SAMPLES.length; i++) {
-        if (S.docs.some(function (d) { return d.name === SAMPLES[i]; })) continue;
-        var url = 'agent/samples/' + encodeURIComponent(SAMPLES[i]);
-        var r = await fetch(url);
-        if (!r.ok) throw new Error('could not load ' + SAMPLES[i]);
-        await addFile(SAMPLES[i], await r.blob(), url);
-      }
-    } catch (e) { addSys('Error: ' + e.message); }
+    try { await loadSamples(); } catch (e) { addSys('Error: ' + e.message); }
     setBusy(false);
     renderDocs();
+  };
+  $('demoBtn').onclick = async function () {
+    if (S.started) return;
+    setBusy(true);
+    try { await loadSamples(); } catch (e) { addSys('Error: ' + e.message); setBusy(false); return; }
+    setBusy(false);
+    renderDocs();
+    startAgent();
   };
   $('fileIn').onchange = async function (e) {
     if (S.started) { addSys('Start a new session to add files.'); return; }
@@ -375,12 +426,15 @@
     setBusy(false);
     renderDocs();
   };
-  $('startBtn').onclick = function () {
+  function startAgent() {
     var g = $('goalIn').value.trim() || 'Prepare our CBAM data package.';
     S.started = true;
     addUser(g);
+    renderAll();
+    $('chatCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     run({ type: 'start', text: g });
-  };
+  }
+  $('startBtn').onclick = startAgent;
   function say() {
     var v = $('sayIn').value.trim();
     if (!v || S.busy) return;

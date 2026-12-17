@@ -66,6 +66,7 @@ a { color: var(--accent); }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
 .card h2 { font-size: 16px; display: flex; align-items: center; gap: 9px; }
+.card h2 .sp { flex: 1; }
 .card h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-family: 'Inter', sans-serif; }
 .card .sub { color: var(--text2); font-size: 13px; margin: 4px 0 12px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -132,6 +133,24 @@ h3 { font-size: 14px; margin-top: 16px; }
 .hidden { display: none !important; }
 footer { padding: 0 22px 30px; color: var(--text3); font-size: 12px; }
 @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } .log { position: static; max-height: 520px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand p { display: none; } }
+.clock { font: 600 13px 'Inter', sans-serif; color: var(--text2); font-variant-numeric: tabular-nums; }
+.steps { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.steps li { position: relative; padding: 8px 8px 8px 30px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); font-size: 12px; color: var(--text3); min-width: 0; }
+.steps li b { display: block; font-size: 12.5px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.steps li::before { content: ''; position: absolute; left: 10px; top: 12px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border2); box-sizing: border-box; }
+.steps li.done { border-color: var(--ok-line); }
+.steps li.done b { color: var(--text); }
+.steps li.done::before { background: var(--accent); border-color: var(--accent); }
+.steps li.active { border-color: var(--warn-line); background: var(--warn-bg); }
+.steps li.active b { color: var(--text); }
+.steps li.active::before { border-color: var(--warn); border-top-color: transparent; animation: sp .8s linear infinite; }
+.steps li.wait::before { border-color: var(--warn); background: var(--warn); animation: none; }
+.bars { margin-top: 12px; display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 90px; align-items: center; gap: 10px; font-size: 13px; }
+.bar .tr { height: 14px; border-radius: 7px; background: var(--track); overflow: hidden; }
+.bar .fl { height: 100%; border-radius: 7px; }
+.bar .num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--head); }
+@media (max-width: 1000px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bar { grid-template-columns: 110px minmax(0, 1fr) 80px; } }
 </style>
 </head>
 <body>
@@ -152,10 +171,11 @@ footer { padding: 0 22px 30px; color: var(--text3); font-size: 12px; }
   <div class="col">
     <section class="card">
       <h2><span class="n">1</span>Documents</h2>
-      <p class="sub">Load the fictional sample package of a small Turkish steel re-roller, or upload your own PDF, photo or Excel files.</p>
+      <p class="sub">One click runs the agent on a fictional package of a small Turkish steel re-roller (10 invoices, statements and reports). You can also upload your own PDF, photo or Excel files.</p>
       <div class="row">
-        <button class="btn primary" id="sampleBtn" type="button">Load sample package (10 files)</button>
-        <label class="btn" for="fileIn">Upload files</label>
+        <button class="btn primary" id="demoBtn" type="button">Run sample demo</button>
+        <button class="btn" id="sampleBtn" type="button">Load sample package only</button>
+        <label class="btn" for="fileIn">Upload your files</label>
         <input id="fileIn" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv" class="hidden">
         <span class="sp"></span>
         <button class="btn sm ghost" id="resetBtn" type="button">New session</button>
@@ -173,7 +193,8 @@ footer { padding: 0 22px 30px; color: var(--text3); font-size: 12px; }
     </section>
 
     <section class="card" id="chatCard">
-      <h2><span class="n">3</span>Agent</h2>
+      <h2><span class="n">3</span>Agent <span class="sp"></span><span class="clock" id="clock"></span></h2>
+      <ol class="steps" id="steps"></ol>
       <div class="chat" id="chat"><p class="empty">The conversation with the agent appears here.</p></div>
       <div class="say hidden" id="sayBox">
         <input id="sayIn" placeholder="Message the agent" aria-label="Message the agent">

@@ -357,7 +357,10 @@ function calculateCbam(state) {
   try { r = E.calculate(inp, D); } catch (e) { return { error: 'engine rejected input', field: e.field, code: e.code }; }
   state.result = r;
   var uncovered = yearM.filter(function (m) { return pre.period.indexOf(m) < 0; });
+  var plan = planReduction(state);
   return {
+    reduction_top3: plan.top3.map(function (m) { return { measure: m.measure, cbam_relevant_t: m.cbam_relevant_t, payback_years: m.payback_years }; }),
+    saving_2026_2034_eur: plan.projection.cumulative_saving_eur,
     inputs: { production_t: inp.production_t, export_t: inp.export_t, gas_m3: inp.gas_m3, diesel_l: inp.diesel_l, electricity_mwh: inp.electricity_mwh,
       precursor_t: inp.precursor_t, precursor_see: inp.precursor_int, route: inp.route, product_cn: cn4, country: inp.country, year: year },
     embedded_tco2e_per_t: r.embedded, ci95: [r.embedded_lo, r.embedded_hi],
@@ -408,7 +411,10 @@ function draftSupplierRequest(state, args) {
 function requestApproval(state, args) {
   var allowed = ['send_supplier_request', 'finalize_package'];
   if (allowed.indexOf(args.action) < 0) return { error: 'action must be one of ' + allowed.join(', ') };
-  if (args.action === 'send_supplier_request' && !state.artifacts.letter_draft) return { error: 'draft the supplier request first' };
+  if (args.action === 'send_supplier_request' && !state.artifacts.letter_draft) {
+    var d = draftSupplierRequest(state, {});
+    if (d.error) return d;
+  }
   if (args.action === 'finalize_package' && !state.result) return { error: 'calculate first' };
   state.seq++;
   state.pending = { type: 'approval', id: 'a' + state.seq, action: args.action, summary: args.summary || '' };

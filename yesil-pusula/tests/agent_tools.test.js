@@ -89,11 +89,10 @@ test('Gönderme ve sonlandırma yalnız insan onayıyla olur; red durumunda hiç
   T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
   T.acknowledgeAnomaly(s, { month: '2026-08' });
   T.calculateCbam(s);
-  assert.ok(T.requestApproval(s, { action: 'send_supplier_request' }).error, 'letter must be drafted first');
-  const d = T.draftSupplierRequest(s, {});
-  assert.strictEqual(d.period, '2026-07 to 2026-12');
+  assert.ok(T.requestApproval(s, { action: 'send_supplier_request' }).pending, 'the letter is drafted automatically');
+  assert.strictEqual(s.artifacts.letter_draft.period, '2026-07 to 2026-12');
   assert.match(s.artifacts.letter_draft.text, /Sample Billet Works LLC/);
-  T.requestApproval(s, { action: 'send_supplier_request' });
+  assert.ok(!s.artifacts.letter_sent, 'nothing is sent before approval');
   assert.strictEqual(T.applyApproval(s, 'reject', 'not now').decision, 'rejected');
   assert.ok(!s.artifacts.letter_sent);
   T.requestApproval(s, { action: 'finalize_package' });

@@ -61,11 +61,12 @@ async function post(model, key, body, thinking) {
 function create(key, modelName, thinking, extractName) {
   var model = modelName || 'gemini-3.5-flash-lite';
   var level = thinking || 'low';
-  /* Documents are read with a second small model: free-tier limits are counted per model,
-     so the planner and the reader do not wait for each other. Falls back to the main model. */
-  var extractModel = extractName || 'gemini-3.1-flash-lite';
+  /* Documents are read in parallel by two small models. Free-tier limits are counted per model, so
+     spreading the reads (slot 0 -> first reader, slot 1 -> second) halves the waiting; when one model is
+     rate-limited the other one is tried. A reader the key cannot use is dropped. */
+  var readers = [extractName || 'gemini-3.1-flash-lite', model].filter(function (m, i, a) { return a.indexOf(m) === i; });
   return {
-    mode: 'live', name: model, thinking: level, get reader() { return extractModel; },
+    mode: 'live', name: model, thinking: level, get reader() { return readers.join(' + '); },
     generate: async function (o) {
       var json = await post(model, key, {
         systemInstruction: { parts: [{ text: P.SYSTEM }] },
@@ -85,18 +86,26 @@ function create(key, modelName, thinking, extractName) {
         contents: [{ role: 'user', parts: [{ text: P.EXTRACT_PROMPT }, { text: 'File name: ' + o.doc.name }, docPart] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: P.EXTRACT_SCHEMA }
       };
-      var json;
-      try { json = await post(extractModel, key, req, level); }
-      catch (e) {
-        if (e.rateLimited || extractModel === model || !/Gemini (400|403|404)/.test(e.message)) throw e;
-        extractModel = model;
-        json = await post(model, key, req, level);
+      var first = (o.slot || 0) % readers.length;
+      var order = readers.slice(first).concat(readers.slice(0, first));
+      var json, used, lastErr;
+      for (var i = 0; i < order.length && !json; i++) {
+        try { json = await post(order[i], key, req, level); used = order[i]; }
+        catch (e) {
+          lastErr = e;
+          if (!e.rateLimited && /Gemini (400|403|404)/.test(e.message) && order[i] !== model) {
+            readers = readers.filter(function (m) { return m !== order[i]; });
+            continue;
+          }
+          if (!e.rateLimited) throw e;
+        }
       }
+      if (!json) throw lastErr;
       var cand = json.candidates && json.candidates[0];
       var txt = cand && cand.content && cand.content.parts ? cand.content.parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join('') : '';
       var parsed;
       try { parsed = JSON.parse(txt); } catch (e) { throw new Error('extraction was not valid JSON'); }
-      return { extraction: parsed, usage: json.usageMetadata, model: extractModel };
+      return { extraction: parsed, usage: json.usageMetadata, model: used };
     },
     ping: async function (other) {
       var m = PING_MODELS.indexOf(other) > -1 ? other : model;

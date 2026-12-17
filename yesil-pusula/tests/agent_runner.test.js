@@ -74,3 +74,15 @@ test('Gemini istemcisi: anahtar başlıkta, araç bildirimi ve funcionResponse k
     assert.strictEqual(next.history.length, out.history.length, 'nothing appended on rate limit');
   } finally { global.fetch = orig; }
 });
+
+test('Hızlı akış: 10 belge tek adımda okunur ve tüm görev en fazla 7 model çağrısında biter', async () => {
+  const base = mock.create();
+  let calls = 0;
+  const counted = Object.assign({}, base, { generate: async (o) => { calls++; return base.generate(o); } });
+  const { out, asked, approvals } = await runSession(counted, ['Yes, correct', 'Planned maintenance shutdown']);
+  assert.strictEqual(out.status, 'done');
+  assert.strictEqual(asked.length, 2);
+  assert.strictEqual(approvals.length, 2);
+  assert.ok(calls <= 7, 'planner calls: ' + calls);
+  assert.ok(out.state.roadmap, 'reduction plan comes with the calculation');
+});
