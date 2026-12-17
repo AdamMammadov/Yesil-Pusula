@@ -1,5 +1,13 @@
 # Yeşil Pusula - v5 (Beta)
 
+## CBAM Agent (agent.html)
+- Yapay zekâ ajanı: KOBİ'nin faturalarını (PDF, fotoğraf, Excel) okur, sonraki adımı kendisi seçer ve AB'ye gidecek CBAM veri paketini hazırlar.
+- Dil modeli yalnızca belge okur ve adım seçer; tüm sayılar test edilmiş motordan (`js/engine.js`) gelir. Birim çevirme, mükerrer belge, eksik ay ve anomali kontrolü kodla yapılır (`agent/agent_tools.js`).
+- İnsan onayı: düşük güvenli değerler, tedarikçiye mektup gönderimi ve AB dosyasının oluşturulması kullanıcı onayı olmadan yapılmaz.
+- Sunucu: `api/agent.js` (Vercel fonksiyonu, istek başına bir adım). Model: Gemini API, anahtar yalnızca sunucuda.
+- Kurulum: Vercel > Project > Settings > Environment Variables: `GEMINI_API_KEY` (Google AI Studio'dan), isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.6-flash`). Anahtar yoksa sayfa "Agent offline" gösterir. `AGENT_MOCK=1` yalnızca arayüz testi içindir (senaryolu model, sayfada uyarı çıkar).
+- Örnek paket: `agent/samples/` (10 kurgusal belge, `ground_truth.json` ile). Testler: `node --test tests/*.test.js` (37 test).
+
 Türk Dünyası KOBİ'leri için ortak karbon ve enerji verimliliği platformu (Türk Forum 2026 finalisti).
 
 ## v5: görsel yenileme
@@ -35,7 +43,7 @@ Türk Dünyası KOBİ'leri için ortak karbon ve enerji verimliliği platformu (
 - **Vercel:** vercel.com > Add New > Project > bu klasörü yükleyin (Framework: Other, build komutu yok). Ya da GitHub'a yükleyip Vercel'e bağlayın.
 
 ## Testler
-`node --test tests/engine.test.js tests/tools.test.js tests/roadmap.test.js` (Node 18+). 24 test: AB varsayılan maliyet örneği, kapsam kuralları, yıl takvimi, hatalı girdiler, belirsizlik, güneş senaryosu, en az 5 firma kuralı, SHA-256, aylık toplam, anomali ve elektrik faturası kontrolü, CSV okuma, tedarikçi mektubu, AB veri dosyası, dil anahtarları, projeksiyon, önlemler, MACC, OSB toplamları.
+`node --test tests/*.test.js` (Node 18+). 37 test (24 motor + 13 ajan). Motor testleri: AB varsayılan maliyet örneği, kapsam kuralları, yıl takvimi, hatalı girdiler, belirsizlik, güneş senaryosu, en az 5 firma kuralı, SHA-256, aylık toplam, anomali ve elektrik faturası kontrolü, CSV okuma, tedarikçi mektubu, AB veri dosyası, dil anahtarları, projeksiyon, önlemler, MACC, OSB toplamları.
 
 ## Lisanslar
 Excel okuma/yazma için SheetJS Community Edition 0.18.5 (Apache 2.0, vendor klasöründe). Inter ve Space Grotesk yazı tipleri SIL Open Font License (fonts klasöründe). Harita verisi: Natural Earth (kamu malı), world-atlas paketi.

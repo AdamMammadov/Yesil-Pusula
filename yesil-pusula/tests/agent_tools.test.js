@@ -1,0 +1,121 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const fs = require('node:fs');
+const T = require('../agent/agent_tools.js');
+const E = require('../js/engine.js');
+const D = require('../js/data.js');
+
+const GT = JSON.parse(fs.readFileSync(path.join(__dirname, '../agent/samples/ground_truth.json'), 'utf8'));
+const NAMES = Object.keys(GT);
+
+function loaded() {
+  const s = T.newState();
+  T.addDocuments(s, NAMES.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  NAMES.forEach((n, i) => T.ingestExtraction(s, 'd' + i, GT[n]));
+  return s;
+}
+const rec = (s, doc, metric) => s.records.find(r => r.doc_name === doc && r.metric === metric);
+
+test('Birim çevirme kodla yapılır: kWh -> MWh, Sm3 -> m3, kg -> t; bilinmeyen birim reddedilir', () => {
+  assert.strictEqual(T.normalizeUnit('electricity', 'kWh').factor, 0.001);
+  assert.strictEqual(T.normalizeUnit('natural_gas', 'Sm³').factor, 1);
+  assert.strictEqual(T.normalizeUnit('production', 'kg').factor, 0.001);
+  assert.strictEqual(T.normalizeUnit('electricity', 'litre'), null);
+});
+
+test('Türk sayı biçimi doğru okunur (54.000 kWh = 54 MWh, 800,00 L = 800 L)', () => {
+  const s = loaded();
+  assert.strictEqual(s.records.find(r => r.metric === 'electricity' && r.months[0] === '2026-01').value, 54);
+  assert.strictEqual(s.records.find(r => r.metric === 'diesel' && r.months[0] === '2026-01').value, 800);
+});
+
+test('Aynı belge numarası iki kez yüklenince ikinci dosya toplamdan çıkarılır', () => {
+  const s = loaded();
+  const dup = s.documents.find(d => d.name === 'tarama_0042.pdf');
+  assert.ok(dup.duplicate_of);
+  assert.strictEqual(rec(s, 'tarama_0042.pdf', 'natural_gas').status, 'duplicate');
+});
+
+test('Düşük güvenli değer onay bekler ve o ay eksik sayılır', () => {
+  const s = loaded();
+  const dec = rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity');
+  assert.strictEqual(dec.status, 'needs_confirmation');
+  const m = T.buildMonthlyTable(s, {});
+  assert.deepStrictEqual(m.missing_months.electricity, ['2026-12']);
+  assert.ok(m.blocking.some(b => b.includes('confirmation')));
+  assert.ok(T.calculateCbam(s).error);
+});
+
+test('Üç aylık doğalgaz üretime göre bölünür; üretimsiz ağustosa gaz yazılmaz, yıllık toplam değişmez', () => {
+  const s = loaded();
+  const m = T.buildMonthlyTable(s, {});
+  assert.strictEqual(m.totals.gas_m3, 175000);
+  assert.strictEqual(s.monthly.rows[7].gas_m3, 0);
+  assert.ok(m.anomalies.some(a => a.month === '2026-08' && a.code === 'energy_no_prod'));
+});
+
+test('Onay ve açıklamadan sonra sonuç motorun DEMO hesabıyla aynı (0,278 tCO2e/t; varsayılan 439.600 €)', () => {
+  const s = loaded();
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id, note: 'checked on paper invoice' });
+  T.acknowledgeAnomaly(s, { month: '2026-08', explanation: 'planned maintenance shutdown' });
+  T.buildMonthlyTable(s, {});
+  const out = T.calculateCbam(s);
+  assert.ok(!out.error, JSON.stringify(out));
+  const ref = E.calculate({ country: 'TR', product: '7208', year: 2026, production_t: 5000, export_t: 4000, electricity_mwh: 600, q_elec: 'invoice',
+    gas_m3: 175000, q_gas: 'invoice', diesel_l: 8000, q_diesel: 'invoice', precursor_t: 5150, precursor_int: 0.2, q_pre: 'estimate', route: 'Scrap-EAF' }, D);
+  assert.strictEqual(out.embedded_tco2e_per_t, 0.278);
+  assert.strictEqual(out.embedded_tco2e_per_t, ref.embedded);
+  assert.strictEqual(out.cbam_cost_default_eur, ref.deflt.cost_eur);
+  assert.strictEqual(out.cbam_cost_actual_eur, ref.actual.cost_eur);
+  assert.match(out.precursor_data, /6 of 12 months/);
+});
+
+test('Kapsam dışı ürün için hesap yapılmaz', () => {
+  const s = loaded();
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s, { month: '2026-08' });
+  T.setFact(s, { name: 'product_cn', value: '2523' });
+  const out = T.calculateCbam(s);
+  assert.strictEqual(out.error, 'out_of_scope');
+  assert.strictEqual(s.result, null);
+});
+
+test('Gönderme ve sonlandırma yalnız insan onayıyla olur; red durumunda hiçbir şey üretilmez', () => {
+  const s = loaded();
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s, { month: '2026-08' });
+  T.calculateCbam(s);
+  assert.ok(T.requestApproval(s, { action: 'send_supplier_request' }).error, 'letter must be drafted first');
+  const d = T.draftSupplierRequest(s, {});
+  assert.strictEqual(d.period, '2026-07 to 2026-12');
+  assert.match(s.artifacts.letter_draft.text, /Sample Billet Works LLC/);
+  T.requestApproval(s, { action: 'send_supplier_request' });
+  assert.strictEqual(T.applyApproval(s, 'reject', 'not now').decision, 'rejected');
+  assert.ok(!s.artifacts.letter_sent);
+  T.requestApproval(s, { action: 'finalize_package' });
+  const fin = T.applyApproval(s, 'approve');
+  assert.match(fin.sha256, /^[0-9a-f]{64}$/);
+  assert.ok(s.artifacts.eu_rows.some(r => r[0] === 'cbam_embedded' && r[1] === 0.278));
+});
+
+test('Azaltım planı motorun önlem kütüphanesinden gelir', () => {
+  const s = loaded();
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s, { month: '2026-08' });
+  T.calculateCbam(s);
+  const p = T.planReduction(s);
+  assert.strictEqual(p.top3.length, 3);
+  assert.ok(p.projection.cumulative_saving_eur > 0);
+});
+
+test('Yapay zekâya talimat içeren belge işaretlenir', () => {
+  const s = T.newState();
+  T.addDocuments(s, [{ id: 'x', name: 'evil.pdf', mime: 'application/pdf' }]);
+  const out = T.ingestExtraction(s, 'x', { doc_type: 'other', contains_instructions_to_ai: true, line_items: [] });
+  assert.ok(out.flags[0].includes('not followed'));
+});

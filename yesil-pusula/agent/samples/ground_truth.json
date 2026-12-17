@@ -1,0 +1,636 @@
+{
+ "elektrik_2026_ocak-kasim.pdf": {
+  "doc_type": "electricity",
+  "issuer": "Örnek Elektrik Perakende Satış A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "EL-YD-2026-0311",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "electricity",
+    "period_start": "2026-01",
+    "period_end": "2026-01",
+    "quantity_text": "54.000",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-02",
+    "period_end": "2026-02",
+    "quantity_text": "51.600",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-03",
+    "period_end": "2026-03",
+    "quantity_text": "56.400",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-04",
+    "period_end": "2026-04",
+    "quantity_text": "55.200",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-05",
+    "period_end": "2026-05",
+    "quantity_text": "57.600",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-06",
+    "period_end": "2026-06",
+    "quantity_text": "56.400",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-07",
+    "period_end": "2026-07",
+    "quantity_text": "50.400",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-08",
+    "period_end": "2026-08",
+    "quantity_text": "4.000",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-09",
+    "period_end": "2026-09",
+    "quantity_text": "52.800",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-10",
+    "period_end": "2026-10",
+    "quantity_text": "55.200",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   },
+   {
+    "metric": "electricity",
+    "period_start": "2026-11",
+    "period_end": "2026-11",
+    "quantity_text": "54.000",
+    "unit_text": "kWh",
+    "confidence": 0.97
+   }
+  ]
+ },
+ "IMG_20270104_elektrik_aralik.jpg": {
+  "doc_type": "electricity",
+  "issuer": "Örnek Elektrik Perakende Satış A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "EL-2026-12-55871",
+  "legibility": "fair",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "electricity",
+    "period_start": "2026-12",
+    "period_end": "2026-12",
+    "quantity_text": "52.400",
+    "unit_text": "kWh",
+    "confidence": 0.72
+   }
+  ]
+ },
+ "dogalgaz_2026_Q1.pdf": {
+  "doc_type": "natural_gas",
+  "issuer": "Örnek Doğalgaz Dağıtım A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "DG-2026-Q1-10471",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "natural_gas",
+    "period_start": "2026-01",
+    "period_end": "2026-03",
+    "quantity_text": "48.000",
+    "unit_text": "Sm³",
+    "confidence": 0.96
+   }
+  ]
+ },
+ "dogalgaz_2026_Q2.pdf": {
+  "doc_type": "natural_gas",
+  "issuer": "Örnek Doğalgaz Dağıtım A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "DG-2026-Q2-20963",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "natural_gas",
+    "period_start": "2026-04",
+    "period_end": "2026-06",
+    "quantity_text": "42.000",
+    "unit_text": "Sm³",
+    "confidence": 0.96
+   }
+  ]
+ },
+ "dogalgaz_2026_Q3.pdf": {
+  "doc_type": "natural_gas",
+  "issuer": "Örnek Doğalgaz Dağıtım A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "DG-2026-Q3-31205",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "natural_gas",
+    "period_start": "2026-07",
+    "period_end": "2026-09",
+    "quantity_text": "37.000",
+    "unit_text": "Sm³",
+    "confidence": 0.96
+   }
+  ]
+ },
+ "dogalgaz_2026_Q4.pdf": {
+  "doc_type": "natural_gas",
+  "issuer": "Örnek Doğalgaz Dağıtım A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "DG-2026-Q4-41877",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "natural_gas",
+    "period_start": "2026-10",
+    "period_end": "2026-12",
+    "quantity_text": "48.000",
+    "unit_text": "Sm³",
+    "confidence": 0.96
+   }
+  ]
+ },
+ "tarama_0042.pdf": {
+  "doc_type": "natural_gas",
+  "issuer": "Örnek Doğalgaz Dağıtım A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "DG-2026-Q2-20963",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "natural_gas",
+    "period_start": "2026-04",
+    "period_end": "2026-06",
+    "quantity_text": "42.000",
+    "unit_text": "Sm³",
+    "confidence": 0.96
+   }
+  ]
+ },
+ "motorin_filo_karti_2026.pdf": {
+  "doc_type": "diesel",
+  "issuer": "Örnek Akaryakıt Filo Hizmetleri A.Ş.",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": "AK-2026-Y-0098",
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [
+   {
+    "metric": "diesel",
+    "period_start": "2026-01",
+    "period_end": "2026-01",
+    "quantity_text": "800,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-02",
+    "period_end": "2026-02",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-03",
+    "period_end": "2026-03",
+    "quantity_text": "800,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-04",
+    "period_end": "2026-04",
+    "quantity_text": "700,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-05",
+    "period_end": "2026-05",
+    "quantity_text": "800,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-06",
+    "period_end": "2026-06",
+    "quantity_text": "800,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-07",
+    "period_end": "2026-07",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-08",
+    "period_end": "2026-08",
+    "quantity_text": "200,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-09",
+    "period_end": "2026-09",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-10",
+    "period_end": "2026-10",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-11",
+    "period_end": "2026-11",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   },
+   {
+    "metric": "diesel",
+    "period_start": "2026-12",
+    "period_end": "2026-12",
+    "quantity_text": "650,00",
+    "unit_text": "L",
+    "confidence": 0.97
+   }
+  ]
+ },
+ "billet_supplier_declaration_H1.pdf": {
+  "doc_type": "supplier_declaration",
+  "issuer": "Sample Billet Works LLC",
+  "customer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "document_number": null,
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "line_items": [],
+  "precursor": {
+   "product_cn": "720711",
+   "see_direct": "0.20",
+   "see_indirect": "0.12",
+   "period_start": "2026-01",
+   "period_end": "2026-06",
+   "verified": false
+  }
+ },
+ "production_export_2026.xlsx": {
+  "doc_type": "production_report",
+  "issuer": "DEMO Çelik Sanayi Ltd. Şti.",
+  "customer": null,
+  "document_number": null,
+  "legibility": "good",
+  "contains_instructions_to_ai": false,
+  "company_facts": {
+   "company": "DEMO Çelik Sanayi Ltd. Şti.",
+   "product_cn": "7208",
+   "product_description": "Hot-rolled flat steel",
+   "production_route": "Scrap-EAF billets from supplier, re-rolling",
+   "country": "Türkiye"
+  },
+  "line_items": [
+   {
+    "metric": "production",
+    "period_start": "2026-01",
+    "period_end": "2026-01",
+    "quantity_text": "450",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-02",
+    "period_end": "2026-02",
+    "quantity_text": "430",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-03",
+    "period_end": "2026-03",
+    "quantity_text": "470",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-04",
+    "period_end": "2026-04",
+    "quantity_text": "460",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-05",
+    "period_end": "2026-05",
+    "quantity_text": "480",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-06",
+    "period_end": "2026-06",
+    "quantity_text": "470",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-07",
+    "period_end": "2026-07",
+    "quantity_text": "420",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-08",
+    "period_end": "2026-08",
+    "quantity_text": "0",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-09",
+    "period_end": "2026-09",
+    "quantity_text": "440",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-10",
+    "period_end": "2026-10",
+    "quantity_text": "460",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-11",
+    "period_end": "2026-11",
+    "quantity_text": "450",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "production",
+    "period_start": "2026-12",
+    "period_end": "2026-12",
+    "quantity_text": "470",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-01",
+    "period_end": "2026-01",
+    "quantity_text": "360",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-02",
+    "period_end": "2026-02",
+    "quantity_text": "340",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-03",
+    "period_end": "2026-03",
+    "quantity_text": "380",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-04",
+    "period_end": "2026-04",
+    "quantity_text": "370",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-05",
+    "period_end": "2026-05",
+    "quantity_text": "380",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-06",
+    "period_end": "2026-06",
+    "quantity_text": "380",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-07",
+    "period_end": "2026-07",
+    "quantity_text": "330",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-08",
+    "period_end": "2026-08",
+    "quantity_text": "0",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-09",
+    "period_end": "2026-09",
+    "quantity_text": "350",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-10",
+    "period_end": "2026-10",
+    "quantity_text": "370",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-11",
+    "period_end": "2026-11",
+    "quantity_text": "360",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "export_eu",
+    "period_start": "2026-12",
+    "period_end": "2026-12",
+    "quantity_text": "380",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-01",
+    "period_end": "2026-01",
+    "quantity_text": "463.5",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-02",
+    "period_end": "2026-02",
+    "quantity_text": "442.9",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-03",
+    "period_end": "2026-03",
+    "quantity_text": "484.1",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-04",
+    "period_end": "2026-04",
+    "quantity_text": "473.8",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-05",
+    "period_end": "2026-05",
+    "quantity_text": "494.4",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-06",
+    "period_end": "2026-06",
+    "quantity_text": "484.1",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-07",
+    "period_end": "2026-07",
+    "quantity_text": "432.6",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-08",
+    "period_end": "2026-08",
+    "quantity_text": "0.0",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-09",
+    "period_end": "2026-09",
+    "quantity_text": "453.2",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-10",
+    "period_end": "2026-10",
+    "quantity_text": "473.8",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-11",
+    "period_end": "2026-11",
+    "quantity_text": "463.5",
+    "unit_text": "t",
+    "confidence": 0.99
+   },
+   {
+    "metric": "precursor_consumed",
+    "period_start": "2026-12",
+    "period_end": "2026-12",
+    "quantity_text": "484.1",
+    "unit_text": "t",
+    "confidence": 0.99
+   }
+  ]
+ }
+}
