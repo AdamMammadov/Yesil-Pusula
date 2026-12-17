@@ -50,6 +50,14 @@ function normMonth(v) {
   if ((m = t.match(/^([a-zçğıöşüə]+)\.?\s+(\d{4})$/))) { var k = Object.keys(MONTH_NAMES).find(function (n) { return m[1].indexOf(n) === 0 || n.indexOf(m[1]) === 0; }); return k ? out(m[2], MONTH_NAMES[k]) : null; }
   return null;
 }
+/* All month tokens in a period as printed ("01/2026 - 06/2026", "Ocak-Haziran 2026" is not covered). */
+function monthsFromText(text) {
+  if (!text) return [];
+  var toks = String(text).match(/\d{4}[-\/.]\d{1,2}(?:[-\/.]\d{1,2})?|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{1,2}[-\/.]\d{4}|[A-Za-zÇĞİÖŞÜçğıöşüƏə]+\.?\s+\d{4}/g) || [];
+  var ms = toks.map(normMonth).filter(Boolean);
+  return ms.length ? monthsBetween(ms[0], ms[ms.length - 1]) : [];
+}
+
 function monthsBetween(a, b) {
   a = normMonth(a); var bn = normMonth(b);
   if (!monthOk(a)) return [];
@@ -145,7 +153,10 @@ function ingestExtraction(state, docId, ex) {
   var pre = ex.precursor;
   if (pre && pre.see_direct !== undefined && pre.see_direct !== null && pre.see_direct !== '') {
     var see = parseNum(pre.see_direct);
-    var prePeriod = monthsBetween(pre.period_start, pre.period_end);
+    /* The period is parsed by code from the text as printed; the model's own month fields are the fallback.
+       In live runs the small model returned "2026-01" as both start and end for "01/2026 - 06/2026". */
+    var fromText = monthsFromText(pre.period_text);
+    var prePeriod = fromText.length ? fromText : monthsBetween(pre.period_start, pre.period_end);
     if (isFinite(see) && see > 0 && see < 10 && prePeriod.length) {
       state.facts.precursor = { supplier: ex.issuer || null, cn: pre.product_cn || null, see_direct: see,
         see_as_printed: String(pre.see_direct), period: prePeriod, verified: !!pre.verified, doc_id: docId };
@@ -454,4 +465,4 @@ module.exports = { newState: newState, addDocuments: addDocuments, listDocuments
   confirmValue: confirmValue, setFact: setFact, buildMonthlyTable: buildMonthlyTable, acknowledgeAnomaly: acknowledgeAnomaly,
   calculateCbam: calculateCbam, planReduction: planReduction, draftSupplierRequest: draftSupplierRequest,
   requestApproval: requestApproval, askUser: askUser, applyApproval: applyApproval, answerQuestion: answerQuestion,
-  finish: finish, blockers: blockers, normalizeUnit: normalizeUnit, monthsBetween: monthsBetween, METRICS: METRICS };
+  finish: finish, blockers: blockers, normalizeUnit: normalizeUnit, monthsBetween: monthsBetween, monthsFromText: monthsFromText, METRICS: METRICS };

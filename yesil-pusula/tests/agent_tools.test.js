@@ -178,3 +178,14 @@ test('Dönem biçimleri: 06/2026, 01.06.2026, June 2026, Haziran 2026 aynı aya 
   T.buildMonthlyTable(s, {});
   assert.strictEqual(T.draftSupplierRequest(s, {}).period, '2026-07 to 2026-12');
 });
+
+test('Tedarikçi dönemi yazıldığı gibi koddan okunur; model başlangıç ve bitişi aynı ay verse de 6 ay kapsanır', () => {
+  assert.strictEqual(T.monthsFromText('01/2026 - 06/2026').length, 6);
+  assert.strictEqual(T.monthsFromText('January 2026 to June 2026').length, 6);
+  const g = JSON.parse(JSON.stringify(GT));
+  Object.assign(g['billet_supplier_declaration_H1.pdf'].precursor, { period_start: '2026-01', period_end: '2026-01', period_text: '01/2026 - 06/2026' });
+  const s = T.newState();
+  T.addDocuments(s, NAMES.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  NAMES.forEach((n, i) => T.ingestExtraction(s, 'd' + i, g[n]));
+  assert.strictEqual(s.facts.precursor.period.length, 6);
+});
