@@ -39,37 +39,43 @@ function fr(call, response) {
   return { functionResponse: f };
 }
 
-async function execute(state, call, files, model, log) {
+/* Each HTTP request may start a model call only while it is inside this budget, so that no request
+   comes near the serverless time limit. Unfinished work is kept in state.inflight and resumed next request. */
+var BUDGET_MS = Number(process.env.AGENT_BUDGET_MS) || 18000;
+
+async function execute(state, call, files, model, clock) {
   var a = call.args || {};
   switch (call.name) {
     case 'list_documents': return T.listDocuments(state);
     case 'read_documents': {
-      var ids = (Array.isArray(a.document_ids) ? a.document_ids : []).slice(0, 4);
-      var results = [];
-      for (var i = 0; i < ids.length; i++) {
-        var doc = state.documents.find(function (d) { return d.id === ids[i]; });
-        if (!doc) { results.push({ document: ids[i], error: 'unknown document id' }); continue; }
-        if (doc.status === 'read') { results.push({ document: doc.name, doc_type: doc.extraction.doc_type, items: 0, note: 'already read' }); continue; }
+      var inf = state.inflight;
+      var job = inf.read || (inf.read = { ids: (Array.isArray(a.document_ids) ? a.document_ids : []).slice(0, 4), j: 0, results: [] });
+      while (job.j < job.ids.length) {
+        var id = job.ids[job.j];
+        var doc = state.documents.find(function (d) { return d.id === id; });
+        if (!doc) { job.results.push({ document: id, error: 'unknown document id' }); job.j++; continue; }
+        if (doc.status === 'read') { job.results.push({ document: doc.name, doc_type: doc.extraction.doc_type, items: 0, note: 'already read' }); job.j++; continue; }
         var file = files[doc.id];
-        if (!file) { results.push({ document: doc.name, error: 'file content not available; ask the user to upload it again' }); continue; }
+        if (!file) { job.results.push({ document: doc.name, error: 'file content not available; ask the user to upload it again' }); job.j++; continue; }
+        if (Date.now() - clock.start > BUDGET_MS) return { yield: true };
         try {
           var t0 = Date.now();
           var ex = await model.extract({ doc: doc, file: file, state: state });
           if (ex.usage) addUsage(state, ex.usage);
           var r = T.ingestExtraction(state, doc.id, ex.extraction);
           r.ms = Date.now() - t0;
-          results.push(r);
+          job.results.push(r);
+          clock.log.push({ kind: 'read', name: 'read ' + doc.name, summary: r.doc_type + ', ' + r.items + (r.items === 1 ? ' value' : ' values') +
+            (r.needs_confirmation ? ', ' + r.needs_confirmation + ' to confirm' : '') + (r.duplicate_of ? ', duplicate of ' + r.duplicate_of : ''), ms: r.ms });
         } catch (e) {
-          if (e.rateLimited) {
-            results.push({ document: doc.name, error: 'rate limited by the model provider; call read_documents again for this document' });
-            state.retry_after = e.retryAfter;
-          } else {
-            doc.status = 'error';
-            results.push({ document: doc.name, error: 'could not be read: ' + short(e.message, 120) });
-          }
+          if (e.rateLimited) { state.retry_after = e.retryAfter; clock.log.push({ kind: 'wait', name: 'wait', summary: e.message + '; retrying in ' + e.retryAfter + ' s' }); return { yield: true }; }
+          doc.status = 'error';
+          job.results.push({ document: doc.name, error: 'could not be read: ' + short(e.message, 120) });
         }
+        job.j++;
       }
-      return { results: results };
+      delete inf.read;
+      return { results: job.results };
     }
     case 'build_monthly_table': return T.buildMonthlyTable(state, a);
     case 'confirm_value': return T.confirmValue(state, a);
@@ -132,42 +138,52 @@ async function step(req, model) {
     log.push({ kind: 'human', name: 'message', summary: short(input.text, 200) });
   }
 
-  var last = history[history.length - 1];
-  if (!last || last.role !== 'user') return pack(state.done ? 'done' : 'need_input');
-  if (state.usage.calls >= MAX_MODEL_CALLS) return pack('error', { error: 'This session reached its step limit. Start a new session.' });
+  var clock = { start: Date.now(), log: log };
 
-  /* 2. One model call */
-  var out, t0 = Date.now();
-  try {
-    out = await model.generate({ contents: history, state: state });
-  } catch (e) {
-    if (e.rateLimited) { state.retry_after = e.retryAfter; log.push({ kind: 'wait', name: 'rate limit', summary: 'model provider asked to wait ' + e.retryAfter + ' s' }); return pack('continue'); }
-    throw e;
+  /* 2. One model call, unless earlier tool work is still in flight */
+  if (!state.inflight) {
+    var last = history[history.length - 1];
+    if (!last || last.role !== 'user') return pack(state.done ? 'done' : 'need_input');
+    if (state.usage.calls >= MAX_MODEL_CALLS) return pack('error', { error: 'This session reached its step limit. Start a new session.' });
+    var out, t0 = Date.now();
+    try {
+      out = await model.generate({ contents: history, state: state });
+    } catch (e) {
+      if (e.rateLimited) { state.retry_after = e.retryAfter; log.push({ kind: 'wait', name: 'wait', summary: e.message + '; retrying in ' + e.retryAfter + ' s' }); return pack('continue'); }
+      throw e;
+    }
+    if (out.usage) addUsage(state, out.usage);
+    var content = out.content;
+    history.push(content);
+    var parts = content.parts || [];
+    parts.forEach(function (pt) { if (pt.text && !pt.thought) messages.push(pt.text.trim()); });
+    var calls = parts.filter(function (pt) { return pt.functionCall; }).map(function (pt) { return pt.functionCall; });
+    log.push({ kind: 'model', name: 'model', summary: (messages.length ? short(messages.join(' '), 200) + ' ' : '') +
+      (calls.length ? '-> ' + calls.map(function (c) { return c.name; }).join(', ') : ''), ms: Date.now() - t0 });
+    if (!calls.length) return pack(state.done ? 'done' : 'need_input');
+    state.inflight = { calls: calls, i: 0, responses: [], pausing: null };
   }
-  if (out.usage) addUsage(state, out.usage);
-  var content = out.content;
-  history.push(content);
-  var parts = content.parts || [];
-  parts.forEach(function (pt) { if (pt.text && !pt.thought) messages.push(pt.text.trim()); });
-  if (messages.length) log.push({ kind: 'model', name: 'message', summary: short(messages.join(' '), 240), ms: Date.now() - t0 });
 
-  var calls = parts.filter(function (pt) { return pt.functionCall; }).map(function (pt) { return pt.functionCall; });
-  if (!calls.length) return pack(state.done ? 'done' : 'need_input');
-
-  /* 3. Run the tools it chose */
-  var responses = [], pausing = null;
-  for (var i = 0; i < calls.length; i++) {
-    var c = calls[i];
+  /* 3. Run the tools it chose (resumable) */
+  var inf = state.inflight;
+  while (inf.i < inf.calls.length) {
+    var c = inf.calls[inf.i];
     if (PAUSING.indexOf(c.name) > -1) {
-      if (pausing) responses.push(fr(c, { error: 'only one ask_user or request_approval per turn' }));
-      else pausing = c;
+      if (inf.pausing) inf.responses.push(fr(c, { error: 'only one ask_user or request_approval per turn' }));
+      else inf.pausing = c;
+      inf.i++;
       continue;
     }
     var t1 = Date.now();
-    var r = await execute(state, c, files, model, log);
-    log.push({ kind: 'tool', name: c.name, args: short(c.args || {}, 140), summary: summarize(c.name, c.args, r), ms: Date.now() - t1, error: !!(r && r.error) });
-    responses.push(fr(c, r));
+    var r = await execute(state, c, files, model, clock);
+    if (r && r.yield) return pack('continue');
+    if (c.name !== 'read_documents') log.push({ kind: 'tool', name: c.name, args: short(c.args || {}, 140), summary: summarize(c.name, c.args, r), ms: Date.now() - t1, error: !!(r && r.error) });
+    else log.push({ kind: 'tool', name: c.name, summary: summarize(c.name, c.args, r), error: false });
+    inf.responses.push(fr(c, r));
+    inf.i++;
   }
+  var responses = inf.responses, pausing = inf.pausing;
+  delete state.inflight;
 
   if (pausing) {
     var pr = pausing.name === 'ask_user' ? T.askUser(state, pausing.args || {}) : T.requestApproval(state, pausing.args || {});

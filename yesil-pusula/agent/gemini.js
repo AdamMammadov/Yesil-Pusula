@@ -1,8 +1,11 @@
-/* Gemini API client (REST, no SDK). The key stays on the server. */
+/* Gemini API client (REST, no SDK). The key stays on the server.
+   Thinking level is kept low: the hard reasoning (numbers, checks) is done by the engine, and Gemini 3
+   models default to high thinking, which made a single call take 40-50 s. */
 'use strict';
 
 var P = require('./prompts.js');
 var BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+var CALL_TIMEOUT_MS = 38000;
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -14,33 +17,56 @@ function retryDelay(body) {
   return 20;
 }
 
-async function post(model, key, body) {
+function softError(msg, wait) { var e = new Error(msg); e.rateLimited = true; e.retryAfter = wait; return e; }
+
+async function post(model, key, body, thinking) {
+  var cfg = Object.assign({}, body.generationConfig || {});
+  if (thinking && thinking !== 'default') cfg.thinkingConfig = { thinkingLevel: thinking };
+  var payload = Object.assign({}, body, Object.keys(cfg).length ? { generationConfig: cfg } : {});
   for (var attempt = 0; attempt < 2; attempt++) {
-    var r = await fetch(BASE + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
-    });
-    var text = await r.text();
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, CALL_TIMEOUT_MS);
+    var r, text;
+    try {
+      r = await fetch(BASE + encodeURIComponent(model) + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload), signal: ctl.signal
+      });
+      text = await r.text();
+    } catch (e) {
+      clearTimeout(timer);
+      if (e.name === 'AbortError') throw softError('model call took longer than ' + CALL_TIMEOUT_MS / 1000 + ' s', 2);
+      throw e;
+    }
+    clearTimeout(timer);
     var json = null;
     try { json = JSON.parse(text); } catch (e) { /* not JSON */ }
     if (r.status === 429 || r.status === 503) {
       var wait = r.status === 503 ? 5 : retryDelay(json || {});
-      if (attempt === 0 && wait <= 8) { await sleep(wait * 1000); continue; }
-      var err = new Error('rate limited'); err.rateLimited = true; err.retryAfter = Math.min(Math.max(wait, 5), 60); throw err;
+      if (attempt === 0 && wait <= 4) { await sleep(wait * 1000); continue; }
+      throw softError('rate limited', Math.min(Math.max(wait, 5), 60));
+    }
+    /* A model that does not accept the thinking setting: retry once without it. */
+    if (r.status === 400 && payload.generationConfig && payload.generationConfig.thinkingConfig && /thinking/i.test(text)) {
+      payload = Object.assign({}, payload); payload.generationConfig = Object.assign({}, payload.generationConfig);
+      delete payload.generationConfig.thinkingConfig;
+      continue;
     }
     if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + (json && json.error ? json.error.message : text.slice(0, 200)));
     return json;
   }
+  throw softError('model busy', 10);
 }
 
-function create(key, modelName) {
+function create(key, modelName, thinking) {
   var model = modelName || 'gemini-3.6-flash';
+  var level = thinking || 'low';
   return {
-    mode: 'live', name: model,
+    mode: 'live', name: model, thinking: level,
     generate: async function (o) {
       var json = await post(model, key, {
         systemInstruction: { parts: [{ text: P.SYSTEM }] },
         contents: o.contents, tools: P.TOOLS, toolConfig: { functionCallingConfig: { mode: 'AUTO' } }
-      });
+      }, level);
       var cand = json.candidates && json.candidates[0];
       if (!cand || !cand.content) throw new Error('model returned no content' + (json.promptFeedback ? ' (' + JSON.stringify(json.promptFeedback) + ')' : ''));
       if (!cand.content.parts) cand.content.parts = [];
@@ -54,12 +80,17 @@ function create(key, modelName) {
       var json = await post(model, key, {
         contents: [{ role: 'user', parts: [{ text: P.EXTRACT_PROMPT }, { text: 'File name: ' + o.doc.name }, docPart] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: P.EXTRACT_SCHEMA }
-      });
+      }, level);
       var cand = json.candidates && json.candidates[0];
       var txt = cand && cand.content && cand.content.parts ? cand.content.parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join('') : '';
       var parsed;
       try { parsed = JSON.parse(txt); } catch (e) { throw new Error('extraction was not valid JSON'); }
       return { extraction: parsed, usage: json.usageMetadata };
+    },
+    ping: async function () {
+      var t0 = Date.now();
+      var json = await post(model, key, { contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }] }, level);
+      return { ms: Date.now() - t0, usage: json.usageMetadata };
     }
   };
 }

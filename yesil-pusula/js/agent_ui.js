@@ -79,11 +79,16 @@
 
   /* ---------- server ---------- */
   async function post(body) {
-    var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    var j = null;
-    try { j = await r.json(); } catch (e) { /* not JSON */ }
-    if (!r.ok || !j) throw new Error(j && j.error ? j.error : 'server error ' + r.status);
-    return j;
+    var payload = JSON.stringify(body);
+    for (var attempt = 0; ; attempt++) {
+      var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+      var j = null;
+      try { j = await r.json(); } catch (e) { /* not JSON */ }
+      /* A timed-out step changed nothing on the server, so the same request can be sent again. */
+      if ((r.status === 502 || r.status === 504) && attempt < 2) { pushLog({ kind: 'wait', name: 'retry', summary: 'server step timed out, retrying' }); renderLog(); await sleep(1500); continue; }
+      if (!r.ok || !j) throw new Error(j && j.error ? j.error : 'server error ' + r.status);
+      return j;
+    }
   }
 
   async function run(input) {
@@ -205,7 +210,7 @@
     S.log.forEach(function (e) {
       var li = el('li', e.error || e.kind === 'err' ? 'err' : e.kind);
       var h = el('div', 'h');
-      h.appendChild(el('b', null, e.kind === 'tool' ? e.name + '()' : e.name));
+      h.appendChild(el('b', null, e.kind === 'tool' ? e.name + '()' : e.kind === 'model' ? 'model (' + (S.model || 'LLM') + ')' : e.name));
       if (e.ms) h.appendChild(el('span', 'ms', (e.ms / 1000).toFixed(1) + ' s'));
       li.appendChild(h);
       if (e.summary) li.appendChild(el('div', 'sm', e.summary));
