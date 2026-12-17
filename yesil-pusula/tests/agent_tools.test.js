@@ -163,3 +163,18 @@ test('Tedarikçi bəyannaməsindəki CN (kütük 7207) firmanın məhsul kodunu 
   assert.strictEqual(out.cbam_cost_default_eur, 439605);
   assert.strictEqual(out.cbam_cost_actual_eur, 68432);
 });
+
+test('Dönem biçimleri: 06/2026, 01.06.2026, June 2026, Haziran 2026 aynı aya çevrilir (canlı testte bulunan 3. hata)', () => {
+  assert.deepStrictEqual(T.monthsBetween('01/2026', '06/2026').length, 6);
+  assert.deepStrictEqual(T.monthsBetween('2026-01', '30.06.2026').slice(-1), ['2026-06']);
+  assert.deepStrictEqual(T.monthsBetween('January 2026', 'Haziran 2026').length, 6);
+  assert.deepStrictEqual(T.monthsBetween('2026-01', 'later'), [], 'unreadable end is not collapsed to one month');
+  const g = JSON.parse(JSON.stringify(GT));
+  g['billet_supplier_declaration_H1.pdf'].precursor.period_end = '06/2026';
+  const s = T.newState();
+  T.addDocuments(s, NAMES.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  NAMES.forEach((n, i) => T.ingestExtraction(s, 'd' + i, g[n]));
+  assert.strictEqual(s.facts.precursor.period.length, 6);
+  T.buildMonthlyTable(s, {});
+  assert.strictEqual(T.draftSupplierRequest(s, {}).period, '2026-07 to 2026-12');
+});

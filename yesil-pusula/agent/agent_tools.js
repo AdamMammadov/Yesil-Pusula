@@ -33,9 +33,28 @@ function parseNum(v) {
 
 function r2(x, d) { var p = Math.pow(10, d === undefined ? 2 : d); return Math.round(x * p) / p; }
 function monthOk(m) { return typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m); }
+/* The model is asked for YYYY-MM but may copy the document's own format ("06/2026", "01.06.2026",
+   "June 2026", "Haziran 2026"). Third issue found in a live run: "06/2026" was dropped and a
+   January-June declaration was treated as covering January only. */
+var MONTH_NAMES = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+  ocak: 1, 'şubat': 2, subat: 2, mart: 3, nisan: 4, 'mayıs': 5, mayis: 5, haziran: 6, temmuz: 7, 'ağustos': 8, agustos: 8,
+  'eylül': 9, eylul: 9, ekim: 10, 'kasım': 11, kasim: 11, 'aralık': 12, aralik: 12,
+  yanvar: 1, fevral: 2, aprel: 4, iyun: 6, iyul: 7, avqust: 8, sentyabr: 9, oktyabr: 10, noyabr: 11, dekabr: 12 };
+function normMonth(v) {
+  if (v === null || v === undefined) return null;
+  var t = String(v).trim().toLowerCase(), m;
+  function out(y, mo) { y = Number(y); mo = Number(mo); return mo >= 1 && mo <= 12 && y > 1990 && y < 2100 ? y + '-' + (mo < 10 ? '0' : '') + mo : null; }
+  if ((m = t.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.]\d{1,2})?$/))) return out(m[1], m[2]);
+  if ((m = t.match(/^(\d{1,2})[-\/.](\d{4})$/))) return out(m[2], m[1]);
+  if ((m = t.match(/^\d{1,2}[-\/.](\d{1,2})[-\/.](\d{4})$/))) return out(m[2], m[1]);
+  if ((m = t.match(/^([a-zçğıöşüə]+)\.?\s+(\d{4})$/))) { var k = Object.keys(MONTH_NAMES).find(function (n) { return m[1].indexOf(n) === 0 || n.indexOf(m[1]) === 0; }); return k ? out(m[2], MONTH_NAMES[k]) : null; }
+  return null;
+}
 function monthsBetween(a, b) {
+  a = normMonth(a); var bn = normMonth(b);
   if (!monthOk(a)) return [];
-  if (!monthOk(b)) b = a;
+  if (b !== null && b !== undefined && b !== '' && !bn) return [];
+  b = bn || a;
   var out = [], y = Number(a.slice(0, 4)), m = Number(a.slice(5)), y2 = Number(b.slice(0, 4)), m2 = Number(b.slice(5));
   while (y < y2 || (y === y2 && m <= m2)) {
     out.push(y + '-' + (m < 10 ? '0' : '') + m);
@@ -161,7 +180,9 @@ function ingestExtraction(state, docId, ex) {
     added++;
   });
   doc.flags = flags;
-  return { document: doc.name, doc_type: doc.extraction.doc_type, items: added, needs_confirmation: needConfirm,
+  var preNote = state.facts.precursor && state.facts.precursor.doc_id === docId ? 'supplier value ' + state.facts.precursor.see_direct + ' tCO2e/t for ' +
+    state.facts.precursor.period[0] + ' to ' + state.facts.precursor.period[state.facts.precursor.period.length - 1] : null;
+  return { document: doc.name, doc_type: doc.extraction.doc_type, items: added, needs_confirmation: needConfirm, precursor: preNote,
     duplicate_of: doc.duplicate_of ? dupOf.name : null, flags: flags };
 }
 

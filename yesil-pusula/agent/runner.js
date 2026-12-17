@@ -66,7 +66,7 @@ async function execute(state, call, files, model, clock) {
           r.ms = Date.now() - t0;
           job.results.push(r);
           clock.log.push({ kind: 'read', name: 'read ' + doc.name + (ex.model ? ' (' + ex.model + ')' : ''), summary: r.doc_type + ', ' + r.items + (r.items === 1 ? ' value' : ' values') +
-            (r.needs_confirmation ? ', ' + r.needs_confirmation + ' to confirm' : '') + (r.duplicate_of ? ', duplicate of ' + r.duplicate_of : ''), ms: r.ms });
+            (r.needs_confirmation ? ', ' + r.needs_confirmation + ' to confirm' : '') + (r.duplicate_of ? ', duplicate of ' + r.duplicate_of : '') + (r.precursor ? ', ' + r.precursor : '') + (r.flags && r.flags.length && !r.duplicate_of ? ', flagged: ' + r.flags[0] : ''), ms: r.ms });
         } catch (e) {
           if (e.rateLimited) { state.retry_after = e.retryAfter; clock.log.push({ kind: 'wait', name: 'wait', summary: e.message + '; retrying in ' + e.retryAfter + ' s' }); return { yield: true }; }
           doc.status = 'error';
