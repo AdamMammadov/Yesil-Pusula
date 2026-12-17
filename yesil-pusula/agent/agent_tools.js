@@ -22,6 +22,15 @@ function newState() {
     pending: null, artifacts: {}, done: false, usage: { calls: 0, input_tokens: 0, output_tokens: 0 }, seq: 0 };
 }
 
+/* The model is told to copy numbers as printed, but it may add the unit ("0.20 tCO2e/t", "54.000 kWh").
+   Take the first number token and parse it with the Turkish/English separator rules of tools.toNum. */
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  var m = String(v === null || v === undefined ? '' : v).match(/-?\d[\d.,\s]*\d|-?\d/);
+  if (!m) return NaN;
+  return TL.toNum(m[0].replace(/\s/g, ''));
+}
+
 function r2(x, d) { var p = Math.pow(10, d === undefined ? 2 : d); return Math.round(x * p) / p; }
 function monthOk(m) { return typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m); }
 function monthsBetween(a, b) {
@@ -107,9 +116,14 @@ function ingestExtraction(state, docId, ex) {
 
   var pre = ex.precursor;
   if (pre && pre.see_direct !== undefined && pre.see_direct !== null && pre.see_direct !== '') {
-    var see = TL.toNum(pre.see_direct);
-    state.facts.precursor = { supplier: ex.issuer || null, cn: pre.product_cn || null, see_direct: see,
-      period: monthsBetween(pre.period_start, pre.period_end), verified: !!pre.verified, doc_id: docId };
+    var see = parseNum(pre.see_direct);
+    var prePeriod = monthsBetween(pre.period_start, pre.period_end);
+    if (isFinite(see) && see > 0 && see < 10 && prePeriod.length) {
+      state.facts.precursor = { supplier: ex.issuer || null, cn: pre.product_cn || null, see_direct: see,
+        see_as_printed: String(pre.see_direct), period: prePeriod, verified: !!pre.verified, doc_id: docId };
+    } else {
+      flags.push('Supplier emissions value "' + pre.see_direct + '" or its period could not be read. Ask the user to confirm the value.');
+    }
   }
 
   var items = Array.isArray(ex.line_items) ? ex.line_items : [];
@@ -117,7 +131,7 @@ function ingestExtraction(state, docId, ex) {
   items.forEach(function (it) {
     if (METRICS.indexOf(it.metric) < 0) return;
     var months = monthsBetween(it.period_start, it.period_end);
-    var raw = TL.toNum(it.quantity_text);
+    var raw = parseNum(it.quantity_text);
     var conv = normalizeUnit(it.metric, it.unit_text);
     var conf = typeof it.confidence === 'number' ? it.confidence : 0.5;
     var reasons = [];
@@ -267,7 +281,7 @@ function blockers(state) {
   });
   if (!state.facts.country || !D.grid[state.facts.country]) b.push('country unknown');
   if (!state.facts.product_cn) b.push('product CN code unknown');
-  if (!state.facts.precursor) b.push('precursor emissions (supplier data) missing');
+  if (!state.facts.precursor || !(state.facts.precursor.see_direct > 0)) b.push('precursor emissions (supplier data) missing or unreadable');
   return b;
 }
 

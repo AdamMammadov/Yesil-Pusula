@@ -119,3 +119,30 @@ test('Yapay zekâya talimat içeren belge işaretlenir', () => {
   const out = T.ingestExtraction(s, 'x', { doc_type: 'other', contains_instructions_to_ai: true, line_items: [] });
   assert.ok(out.flags[0].includes('not followed'));
 });
+
+test('Model sayının yanına birim yazsa da doğru okunur; okunamayan tedarikçi değeri hesabı durdurur (canlı testte bulunan hata)', () => {
+  const g = JSON.parse(JSON.stringify(GT));
+  g['billet_supplier_declaration_H1.pdf'].precursor.see_direct = '0.20 tCO2e/t';
+  g['elektrik_2026_ocak-kasim.pdf'].line_items[0].quantity_text = '54.000 kWh';
+  const s = T.newState();
+  T.addDocuments(s, NAMES.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  NAMES.forEach((n, i) => T.ingestExtraction(s, 'd' + i, g[n]));
+  assert.strictEqual(s.facts.precursor.see_direct, 0.2);
+  assert.strictEqual(s.records.find(r => r.metric === 'electricity' && r.months[0] === '2026-01').value, 54);
+  T.buildMonthlyTable(s, {});
+  T.confirmValue(s, { record_id: rec(s, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s, { month: '2026-08' });
+  assert.strictEqual(T.calculateCbam(s).embedded_tco2e_per_t, 0.278);
+
+  const bad = JSON.parse(JSON.stringify(GT));
+  bad['billet_supplier_declaration_H1.pdf'].precursor.see_direct = 'see attachment';
+  const s2 = T.newState();
+  T.addDocuments(s2, NAMES.map((n, i) => ({ id: 'd' + i, name: n, mime: 'x' })));
+  NAMES.forEach((n, i) => T.ingestExtraction(s2, 'd' + i, bad[n]));
+  T.buildMonthlyTable(s2, {});
+  T.confirmValue(s2, { record_id: rec(s2, 'IMG_20270104_elektrik_aralik.jpg', 'electricity').id });
+  T.acknowledgeAnomaly(s2, { month: '2026-08' });
+  const out = T.calculateCbam(s2);
+  assert.strictEqual(out.error, 'cannot calculate yet');
+  assert.ok(out.blocking.some(b => b.includes('precursor')));
+});
