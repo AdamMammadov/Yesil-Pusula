@@ -5,7 +5,7 @@
 - Dil modeli yalnızca belge okur ve adım seçer; tüm sayılar test edilmiş motordan (`js/engine.js`) gelir. Birim çevirme, mükerrer belge, eksik ay ve anomali kontrolü kodla yapılır (`agent/agent_tools.js`).
 - İnsan onayı: düşük güvenli değerler, tedarikçiye mektup gönderimi ve AB dosyasının oluşturulması kullanıcı onayı olmadan yapılmaz.
 - Sunucu: `api/agent.js` (Vercel fonksiyonu, istek başına bir adım). Model: Gemini API, anahtar yalnızca sunucuda.
-- Kurulum: Vercel > Project > Settings > Environment Variables: `GEMINI_API_KEY` (Google AI Studio'dan), isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.6-flash`). Anahtar yoksa sayfa "Agent offline" gösterir. `AGENT_MOCK=1` yalnızca arayüz testi içindir (senaryolu model, sayfada uyarı çıkar).
+- Kurulum: Vercel > Project > Settings > Environment Variables: `GEMINI_API_KEY` (Google AI Studio'dan), isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.5-flash-lite`; ücretsiz katmanda Flash modelleri 38 sn'den uzun bekletiyor, Flash-Lite 1-2 sn). Anahtar yoksa sayfa "Agent offline" gösterir. `AGENT_MOCK=1` yalnızca arayüz testi içindir (senaryolu model, sayfada uyarı çıkar).
 - Örnek paket: `agent/samples/` (10 kurgusal belge, `ground_truth.json` ile). Testler: `node --test tests/*.test.js` (37 test).
 
 Türk Dünyası KOBİ'leri için ortak karbon ve enerji verimliliği platformu (Türk Forum 2026 finalisti).

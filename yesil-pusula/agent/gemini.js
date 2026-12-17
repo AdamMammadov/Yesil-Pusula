@@ -59,7 +59,7 @@ async function post(model, key, body, thinking) {
 }
 
 function create(key, modelName, thinking) {
-  var model = modelName || 'gemini-3.6-flash';
+  var model = modelName || 'gemini-3.5-flash-lite';
   var level = thinking || 'low';
   return {
     mode: 'live', name: model, thinking: level,
