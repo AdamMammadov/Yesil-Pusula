@@ -31,8 +31,10 @@
     var extras = live.filter(function (r, i) { return !used[i]; });
     if (extras.length) checks.push({ label: 'No extra values', ok: false, got: extras.length + ' extra: ' + extras.slice(0, 3).map(function (r) { return r.metric + ' ' + r.start + ' ' + r.value + ' ' + r.unit; }).join('; ') });
     var f = exp.facts || {};
-    if (f.product_cn4) var cnOk = String(out.facts.product_cn || '').indexOf(f.product_cn4) === 0;
+    if (f.product_cn4) {
+      var cnOk = String(out.facts.product_cn || '').indexOf(f.product_cn4) === 0;
       checks.push({ label: 'Product CN ' + f.product_cn4, ok: cnOk, got: cnOk ? '' : 'got ' + (out.facts.product_cn || 'none') });
+    }
     if (f.precursor_see !== undefined) {
       var p = out.facts.precursor;
       checks.push({ label: 'Supplier value ' + f.precursor_see + ' tCO2e/t', ok: !!p && close(p.see, f.precursor_see), got: p ? 'got ' + p.see : 'not read' });
