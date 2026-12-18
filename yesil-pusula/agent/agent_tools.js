@@ -39,7 +39,8 @@ function monthOk(m) { return typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.
 var MONTH_NAMES = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
   ocak: 1, 'şubat': 2, subat: 2, mart: 3, nisan: 4, 'mayıs': 5, mayis: 5, haziran: 6, temmuz: 7, 'ağustos': 8, agustos: 8,
   'eylül': 9, eylul: 9, ekim: 10, 'kasım': 11, kasim: 11, 'aralık': 12, aralik: 12,
-  yanvar: 1, fevral: 2, aprel: 4, iyun: 6, iyul: 7, avqust: 8, sentyabr: 9, oktyabr: 10, noyabr: 11, dekabr: 12 };
+  yanvar: 1, fevral: 2, aprel: 4, iyun: 6, iyul: 7, avqust: 8, sentyabr: 9, oktyabr: 10, noyabr: 11, dekabr: 12,
+  'январ': 1, 'феврал': 2, 'март': 3, 'апрел': 4, 'мая': 5, 'май': 5, 'июн': 6, 'июл': 7, 'август': 8, 'сентябр': 9, 'октябр': 10, 'ноябр': 11, 'декабр': 12 };
 function normMonth(v) {
   if (v === null || v === undefined) return null;
   var t = String(v).trim().toLowerCase(), m;
@@ -47,13 +48,13 @@ function normMonth(v) {
   if ((m = t.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.]\d{1,2})?$/))) return out(m[1], m[2]);
   if ((m = t.match(/^(\d{1,2})[-\/.](\d{4})$/))) return out(m[2], m[1]);
   if ((m = t.match(/^\d{1,2}[-\/.](\d{1,2})[-\/.](\d{4})$/))) return out(m[2], m[1]);
-  if ((m = t.match(/^([a-zçğıöşüə]+)\.?\s+(\d{4})$/))) { var k = Object.keys(MONTH_NAMES).find(function (n) { return m[1].indexOf(n) === 0 || n.indexOf(m[1]) === 0; }); return k ? out(m[2], MONTH_NAMES[k]) : null; }
+  if ((m = t.match(/^([a-zçğıöşüə\u0400-\u04ff]+)\.?\s+(\d{4})$/))) { var k = Object.keys(MONTH_NAMES).find(function (n) { return m[1].indexOf(n) === 0 || n.indexOf(m[1]) === 0; }); return k ? out(m[2], MONTH_NAMES[k]) : null; }
   return null;
 }
 /* All month tokens in a period as printed ("01/2026 - 06/2026", "Ocak-Haziran 2026" is not covered). */
 function monthsFromText(text) {
   if (!text) return [];
-  var toks = String(text).match(/\d{4}[-\/.]\d{1,2}(?:[-\/.]\d{1,2})?|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{1,2}[-\/.]\d{4}|[A-Za-zÇĞİÖŞÜçğıöşüƏə]+\.?\s+\d{4}/g) || [];
+  var toks = String(text).match(/\d{4}[-\/.]\d{1,2}(?:[-\/.]\d{1,2})?|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{1,2}[-\/.]\d{4}|[A-Za-zÇĞİÖŞÜçğıöşüƏə\u0400-\u04ff]+\.?\s+\d{4}/g) || [];
   var ms = toks.map(normMonth).filter(Boolean);
   return ms.length ? monthsBetween(ms[0], ms[ms.length - 1]) : [];
 }
@@ -74,24 +75,44 @@ function monthsBetween(a, b) {
 function yearMonths(year) { return monthsBetween(year + '-01', year + '-12'); }
 
 /* Unit conversion is deterministic: the model reports the unit as printed, the code converts it. */
+/* Unit spellings seen on Turkish, Azerbaijani, Russian/Kazakh and English documents, mapped to one key.
+   Found in the evaluation run of 18 Dec 2026: "kVt·saat" (AZ) and "кВт·ч" (RU) were not recognised. */
+var UNIT_ALIASES = {
+  kwh: ['kwh', 'kwsaat', 'kvtsaat', 'kvts', 'kvth', 'квтч', 'квтчас', 'квт'],
+  mwh: ['mwh', 'mvtsaat', 'mvts', 'мвтч', 'мвтчас'],
+  gwh: ['gwh', 'гвтч'],
+  m3: ['m3', 'м3', 'kubm', 'кубм', 'metrekup', 'metreküp'],
+  sm3: ['sm3', 'nm3', 'scm', 'нм3', 'stm3'],
+  l: ['l', 'lt', 'ltr', 'litre', 'liter', 'litres', 'liters', 'litr', 'л', 'литр', 'литров'],
+  t: ['t', 'ton', 'tons', 'tonne', 'tonnes', 'mt', 'т', 'тонна', 'тонн', 'tn'],
+  kg: ['kg', 'кг']
+};
+function unitKey(unitText) {
+  var u = String(unitText || '').toLowerCase().replace(/[\s.·∙•*\-_()]/g, '').replace(/³/g, '3');
+  var keys = Object.keys(UNIT_ALIASES);
+  for (var i = 0; i < keys.length; i++) if (UNIT_ALIASES[keys[i]].indexOf(u) > -1) return keys[i];
+  return null;
+}
+
 function normalizeUnit(metric, unitText) {
-  var u = String(unitText || '').toLowerCase().replace(/\s|\./g, '').replace('³', '3');
+  var k = unitKey(unitText);
   if (metric === 'electricity') {
-    if (u === 'kwh') return { factor: 0.001, unit: 'MWh' };
-    if (u === 'mwh') return { factor: 1, unit: 'MWh' };
-    if (u === 'gwh') return { factor: 1000, unit: 'MWh' };
+    if (k === 'kwh') return { factor: 0.001, unit: 'MWh' };
+    if (k === 'mwh') return { factor: 1, unit: 'MWh' };
+    if (k === 'gwh') return { factor: 1000, unit: 'MWh' };
   }
   if (metric === 'natural_gas') {
-    if (['m3', 'sm3', 'nm3', 'scm'].indexOf(u) > -1) return { factor: 1, unit: 'm3', note: u === 'm3' ? null : 'standard m3 treated as m3' };
-    if (u === 'kwh') return { factor: 0.0036 / D.fuels.gas.ncv, unit: 'm3', note: 'converted from kWh with NCV ' + D.fuels.gas.ncv + ' GJ/m3', confirm: true };
+    if (k === 'm3') return { factor: 1, unit: 'm3', note: null };
+    if (k === 'sm3') return { factor: 1, unit: 'm3', note: 'standard m3 treated as m3' };
+    if (k === 'kwh') return { factor: 0.0036 / D.fuels.gas.ncv, unit: 'm3', note: 'converted from kWh with NCV ' + D.fuels.gas.ncv + ' GJ/m3', confirm: true };
   }
   if (metric === 'diesel') {
-    if (['l', 'lt', 'litre', 'liter', 'litres', 'liters', 'litre(s)'].indexOf(u) > -1) return { factor: 1, unit: 'L' };
-    if (u === 'm3') return { factor: 1000, unit: 'L' };
+    if (k === 'l') return { factor: 1, unit: 'L' };
+    if (k === 'm3') return { factor: 1000, unit: 'L' };
   }
   if (['production', 'export_eu', 'precursor_consumed'].indexOf(metric) > -1) {
-    if (['t', 'ton', 'tons', 'tonne', 'tonnes', 'mt'].indexOf(u) > -1) return { factor: 1, unit: 't' };
-    if (u === 'kg') return { factor: 0.001, unit: 't' };
+    if (k === 't') return { factor: 1, unit: 't' };
+    if (k === 'kg') return { factor: 0.001, unit: 't' };
   }
   return null;
 }
@@ -471,4 +492,4 @@ module.exports = { newState: newState, addDocuments: addDocuments, listDocuments
   confirmValue: confirmValue, setFact: setFact, buildMonthlyTable: buildMonthlyTable, acknowledgeAnomaly: acknowledgeAnomaly,
   calculateCbam: calculateCbam, planReduction: planReduction, draftSupplierRequest: draftSupplierRequest,
   requestApproval: requestApproval, askUser: askUser, applyApproval: applyApproval, answerQuestion: answerQuestion,
-  finish: finish, blockers: blockers, normalizeUnit: normalizeUnit, monthsBetween: monthsBetween, monthsFromText: monthsFromText, METRICS: METRICS };
+  finish: finish, blockers: blockers, normalizeUnit: normalizeUnit, unitKey: unitKey, monthsBetween: monthsBetween, monthsFromText: monthsFromText, METRICS: METRICS };

@@ -188,3 +188,14 @@ test('Tedarikçi dönemi yazıldığı gibi koddan okunur; model başlangıç ve
   NAMES.forEach((n, i) => T.ingestExtraction(s, 'd' + i, g[n]));
   assert.strictEqual(s.facts.precursor.period.length, 6);
 });
+
+test('Azərbaycan, rus və ingilis vahid yazılışları tanınır (qiymətləndirmə qaçışında tapılan boşluq)', () => {
+  assert.strictEqual(T.normalizeUnit('electricity', 'kVt·saat').factor, 0.001);
+  assert.strictEqual(T.normalizeUnit('electricity', 'кВт·ч').factor, 0.001);
+  assert.strictEqual(T.normalizeUnit('electricity', 'MVt.saat').factor, 1);
+  assert.strictEqual(T.normalizeUnit('natural_gas', 'м³').factor, 1);
+  assert.strictEqual(T.normalizeUnit('diesel', 'л').factor, 1);
+  assert.strictEqual(T.normalizeUnit('production', 'т').factor, 1);
+  assert.strictEqual(T.monthsBetween('апрель 2026').length, 1);
+  assert.deepStrictEqual(T.monthsFromText('январь 2026 - июнь 2026').length, 6);
+});

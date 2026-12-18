@@ -619,7 +619,7 @@
   },
   {
    "id": "T15",
-   "title": "Product outside the MVP scope (cement CN 2523): no calculation",
+   "title": "Product outside the MVP scope (cement CN 2523): values read, calculation refused",
    "docs": [
     "t15_cimento_raporu.xlsx"
    ],
@@ -627,7 +627,51 @@
     "facts": {
      "product_cn4": "2523"
     },
-    "calc_error": "out_of_scope"
+    "calc_error": "out_of_scope",
+    "records": [
+     {
+      "metric": "production",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 12000,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 8000,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 12100,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 8050,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 12200,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 8100,
+      "unit": "t"
+     }
+    ]
    }
   },
   {

@@ -31,7 +31,8 @@
     var extras = live.filter(function (r, i) { return !used[i]; });
     if (extras.length) checks.push({ label: 'No extra values', ok: false, got: extras.length + ' extra: ' + extras.slice(0, 3).map(function (r) { return r.metric + ' ' + r.start + ' ' + r.value + ' ' + r.unit; }).join('; ') });
     var f = exp.facts || {};
-    if (f.product_cn4) checks.push({ label: 'Product CN ' + f.product_cn4, ok: String(out.facts.product_cn || '').indexOf(f.product_cn4) === 0, got: 'got ' + (out.facts.product_cn || 'none') });
+    if (f.product_cn4) var cnOk = String(out.facts.product_cn || '').indexOf(f.product_cn4) === 0;
+      checks.push({ label: 'Product CN ' + f.product_cn4, ok: cnOk, got: cnOk ? '' : 'got ' + (out.facts.product_cn || 'none') });
     if (f.precursor_see !== undefined) {
       var p = out.facts.precursor;
       checks.push({ label: 'Supplier value ' + f.precursor_see + ' tCO2e/t', ok: !!p && close(p.see, f.precursor_see), got: p ? 'got ' + p.see : 'not read' });
@@ -118,7 +119,7 @@
     k.appendChild(kpi('Extra values / false flags', done.length ? extras + ' / ' + ff : '-', 'should both be 0'));
     k.appendChild(kpi('Time per document', ndocs ? (dms.reduce(function (s, x) { return s + x; }, 0) / ndocs / 1000).toFixed(1) + ' s' : '-', RUN && RUN.wall_seconds ? 'whole set in ' + RUN.wall_seconds + ' s, 2 cases in parallel' : 'reading only, average'));
     k.appendChild(kpi('Tokens per document', ndocs ? fmt(tok / ndocs) : '-', 'input + output, free tier'));
-    $('runInfo').textContent = RUN ? RUN.label + (RUN.model ? ' · agent model ' + RUN.model : '') + (RUN.reader ? ' · readers ' + RUN.reader : '') : 'No recorded run selected.';
+    $('runInfo').textContent = RUN ? RUN.label + (RUN.model ? ' · agent model ' + RUN.model : '') + (RUN.reader ? ' · readers ' + RUN.reader : '') + (RUN.notes ? '. ' + RUN.notes : '') : 'No recorded run selected.';
 
     var tb = document.querySelector('#cases tbody'); tb.innerHTML = '';
     CASES.forEach(function (c) {
