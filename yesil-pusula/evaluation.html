@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeşil Pusula CBAM Agent - Evaluation</title>
+<meta name="description" content="Public test set of the Yeşil Pusula CBAM Agent: 20 fictional documents in 19 cases, expected values, recorded runs and a live re-run.">
+<link rel="stylesheet" href="css/fonts.css">
+<script>try{var th=localStorage.getItem("yp_theme");document.documentElement.setAttribute("data-theme",th==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<style>
+:root, :root[data-theme="dark"] {
+  --bg: #0A1420; --surface: #112033; --surface2: #15283D; --field: #0C1928;
+  --border: rgba(255,255,255,.08); --border2: rgba(255,255,255,.15);
+  --text: #EAF1F0; --text2: #94A8B6; --text3: #6F8595; --head: #FFFFFF;
+  --accent: #00D9A3; --accent-ink: #032A1E; --accent-soft: rgba(0,217,163,.12); --accent-line: rgba(0,217,163,.45);
+  --warn-bg: rgba(242,180,76,.10); --warn-line: rgba(242,180,76,.35); --warn-ink: #F6C977;
+  --bad-bg: rgba(255,122,102,.10); --bad-line: rgba(255,122,102,.4); --bad-ink: #FF9C8C;
+  --ok-bg: rgba(43,212,154,.10); --ok-line: rgba(43,212,154,.35); --ok-ink: #5EE0B4;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F3F6F9; --surface: #FFFFFF; --surface2: #F6F9FB; --field: #FFFFFF;
+  --border: #DCE4EB; --border2: #C5D2DD;
+  --text: #13212E; --text2: #536878; --text3: #7B8D9C; --head: #0E2236;
+  --accent: #00A67E; --accent-ink: #FFFFFF; --accent-soft: rgba(0,166,126,.10); --accent-line: rgba(0,166,126,.45);
+  --warn-bg: #FFF7E8; --warn-line: #EFD7A6; --warn-ink: #7A5200;
+  --bad-bg: #FDEDEA; --bad-line: #F2B8AE; --bad-ink: #A83A27;
+  --ok-bg: #EAF7F1; --ok-line: #BFE6D2; --ok-ink: #1C6B4B;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14.5px; line-height: 1.5; }
+h1, h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; color: var(--head); margin: 0; letter-spacing: -.01em; }
+a { color: var(--accent); }
+.top { display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-bottom: 1px solid var(--border); }
+.top h1 { font-size: 18px; }
+.top p { margin: 0; font-size: 12px; color: var(--text2); }
+.sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 9px 14px; font: 600 14px 'Inter', sans-serif; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 22px 40px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.card h2 { font-size: 16px; margin-bottom: 4px; }
+.sub { color: var(--text2); font-size: 13px; margin: 2px 0 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+select { font: inherit; background: var(--field); color: var(--text); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.kpi .l { font-size: 12px; color: var(--text2); }
+.kpi .v { font: 700 24px 'Space Grotesk', 'Inter', sans-serif; color: var(--head); font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: 11.5px; color: var(--text3); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text2); font-weight: 600; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 20px; border: 1px solid var(--border2); white-space: nowrap; }
+.badge.pass { color: var(--ok-ink); border-color: var(--ok-line); background: var(--ok-bg); }
+.badge.fail { color: var(--bad-ink); border-color: var(--bad-line); background: var(--bad-bg); }
+.badge.run { color: var(--warn-ink); border-color: var(--warn-line); background: var(--warn-bg); }
+.docs a { display: block; font-size: 12px; }
+details summary { cursor: pointer; color: var(--text2); font-size: 12.5px; }
+.checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; }
+.checks li { padding: 2px 0; }
+.checks li.ok::before { content: '✓ '; color: var(--ok-ink); font-weight: 700; }
+.checks li.bad::before { content: '✗ '; color: var(--bad-ink); font-weight: 700; }
+.checks small { color: var(--text3); }
+.note { font-size: 12.5px; color: var(--text2); }
+.scroll { overflow-x: auto; }
+footer { max-width: 1180px; margin: 0 auto; padding: 0 22px 30px; color: var(--text3); font-size: 12px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Yeşil Pusula CBAM Agent - Evaluation</h1><p>Public test set, recorded runs and a live re-run of the document reading pipeline</p></div>
+  <span class="sp"></span>
+  <a class="btn" href="agent.html">Open the agent</a>
+</header>
+<main>
+  <section class="card">
+    <h2>What is tested</h2>
+    <p class="sub">19 cases with 20 fictional documents: clean PDFs, phone photos, Turkish, Azerbaijani, Russian and English invoices, wrong units, a duplicate upload, an out-of-scope product and a hidden instruction to the AI. Each case runs the same pipeline as the agent: a vision model reads the document, then tested code converts units, checks periods, detects duplicates and flags risks. A case passes only if every expected value is found (within 0.5%), nothing extra is reported and no false flag is raised.</p>
+    <div class="row">
+      <label for="runSel" class="note">Recorded run</label>
+      <select id="runSel"></select>
+      <span class="sp"></span>
+      <button class="btn primary" id="runBtn" type="button">Run all cases live now</button>
+      <button class="btn" id="dlBtn" type="button" disabled>Download this run (JSON)</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <p class="note" id="runInfo"></p>
+  </section>
+
+  <section class="card">
+    <h2>Cases</h2>
+    <div class="scroll"><table id="cases">
+      <thead><tr><th>ID</th><th>What it tests</th><th>Documents</th><th>Result</th><th class="num">Values</th><th class="num">Time</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Failures found in live tests and how they were fixed</h2>
+    <p class="sub">Each fix came with a regression test in <code>tests/agent_tools.test.js</code>, so the same error cannot return unnoticed.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Date</th><th>What happened</th><th>Impact</th><th>Fix</th><th>Commit</th></tr></thead>
+      <tbody>
+        <tr><td>17 Dec 2026</td><td>The model returned the supplier value as text with its unit ("0.20 tCO2e/t"). It was parsed as empty and treated as 0.</td><td>Embedded emissions 0.072 instead of 0.278 tCO2e/t</td><td>Numbers are taken from the first number token; an unreadable supplier value now blocks the calculation.</td><td><a href="https://github.com/AdamMammadov/yesil-pusula/commit/1c3f3dd" target="_blank" rel="noopener">1c3f3dd</a></td></tr>
+        <tr><td>17 Dec 2026</td><td>The billet CN code (7207) from the supplier declaration replaced the firm's product code (7208).</td><td>CBAM cost computed for the wrong product</td><td>Product facts are taken only from the firm's own production report.</td><td><a href="https://github.com/AdamMammadov/yesil-pusula/commit/685d911" target="_blank" rel="noopener">685d911</a></td></tr>
+        <tr><td>17 Dec 2026</td><td>A January-June supplier declaration was read as covering January only.</td><td>Supplier letter asked for February-December instead of July-December</td><td>The period is parsed by code from the text as printed; formats such as 06/2026 and Haziran 2026 are accepted.</td><td><a href="https://github.com/AdamMammadov/yesil-pusula/commit/2848d72" target="_blank" rel="noopener">2848d72</a></td></tr>
+        <tr><td>17 Dec 2026</td><td>Free-tier Flash models took 38 s or more per call; documents were read one by one.</td><td>A full run took 177 s</td><td>Flash-Lite models, parallel reading on two models, 7 instead of 23 agent steps.</td><td><a href="https://github.com/AdamMammadov/yesil-pusula/commit/c0ac28d" target="_blank" rel="noopener">c0ac28d</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<footer>All documents in the test set are fictional and marked as test documents. Expected values: <a href="agent/testset/cases.json">cases.json</a>. Source code: <a href="https://github.com/AdamMammadov/yesil-pusula" target="_blank" rel="noopener">GitHub</a>.</footer>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="js/eval_ui.js"></script>
+</body>
+</html>

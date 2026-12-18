@@ -1,0 +1,707 @@
+{
+ "version": 1,
+ "created": "2026-12-18",
+ "documents": 20,
+ "cases": [
+  {
+   "id": "T01",
+   "title": "Clean annual electricity statement (12 months, Turkish decimals)",
+   "docs": [
+    "t01_elektrik_yillik_2026.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 41.2505,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 39.88,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 43.1208,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 42.01,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 44.3002,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 43.9,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-07",
+      "end": "2026-07",
+      "value": 40.1505,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-08",
+      "end": "2026-08",
+      "value": 38.9,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-09",
+      "end": "2026-09",
+      "value": 42.48,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-10",
+      "end": "2026-10",
+      "value": 43.7605,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-11",
+      "end": "2026-11",
+      "value": 42.2,
+      "unit": "MWh"
+     },
+     {
+      "metric": "electricity",
+      "start": "2026-12",
+      "end": "2026-12",
+      "value": 41.8503,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T02",
+   "title": "Invoice in MWh (no conversion needed)",
+   "docs": [
+    "t02_elektrik_subat_mwh.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 48.6,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T03",
+   "title": "Quarterly gas invoice (Sm³, three-month period)",
+   "docs": [
+    "t03_dogalgaz_Q2.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-04",
+      "end": "2026-06",
+      "value": 36400,
+      "unit": "m3"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T04",
+   "title": "Monthly gas invoice (m³)",
+   "docs": [
+    "t04_dogalgaz_ocak.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 15230,
+      "unit": "m3"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T05",
+   "title": "Diesel fuel-card statement (6 months)",
+   "docs": [
+    "t05_motorin_ekstre_H1.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "diesel",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 1250.5,
+      "unit": "L"
+     },
+     {
+      "metric": "diesel",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 1190.0,
+      "unit": "L"
+     },
+     {
+      "metric": "diesel",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 1310.25,
+      "unit": "L"
+     },
+     {
+      "metric": "diesel",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 1275.0,
+      "unit": "L"
+     },
+     {
+      "metric": "diesel",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 1340.75,
+      "unit": "L"
+     },
+     {
+      "metric": "diesel",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 1298.0,
+      "unit": "L"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T06",
+   "title": "Single fuel receipt (period from the date only)",
+   "docs": [
+    "t06_motorin_fis.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "diesel",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 312.4,
+      "unit": "L"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T07",
+   "title": "Production and export report (Excel, 36 values, product facts)",
+   "docs": [
+    "t07_uretim_raporu_2026.xlsx"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "production",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 410,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 395,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 430,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 420,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 445,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 438,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-07",
+      "end": "2026-07",
+      "value": 400,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-08",
+      "end": "2026-08",
+      "value": 120,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-09",
+      "end": "2026-09",
+      "value": 415,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-10",
+      "end": "2026-10",
+      "value": 425,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-11",
+      "end": "2026-11",
+      "value": 418,
+      "unit": "t"
+     },
+     {
+      "metric": "production",
+      "start": "2026-12",
+      "end": "2026-12",
+      "value": 432,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 330,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 316,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 344,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 336,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 356,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 350,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-07",
+      "end": "2026-07",
+      "value": 320,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-08",
+      "end": "2026-08",
+      "value": 96,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-09",
+      "end": "2026-09",
+      "value": 332,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-10",
+      "end": "2026-10",
+      "value": 340,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-11",
+      "end": "2026-11",
+      "value": 334,
+      "unit": "t"
+     },
+     {
+      "metric": "export_eu",
+      "start": "2026-12",
+      "end": "2026-12",
+      "value": 346,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 426.4,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-02",
+      "end": "2026-02",
+      "value": 410.8,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 447.2,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 436.8,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 462.8,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 455.5,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-07",
+      "end": "2026-07",
+      "value": 416.0,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-08",
+      "end": "2026-08",
+      "value": 124.8,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-09",
+      "end": "2026-09",
+      "value": 431.6,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-10",
+      "end": "2026-10",
+      "value": 442.0,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-11",
+      "end": "2026-11",
+      "value": 434.7,
+      "unit": "t"
+     },
+     {
+      "metric": "precursor_consumed",
+      "start": "2026-12",
+      "end": "2026-12",
+      "value": 449.3,
+      "unit": "t"
+     }
+    ],
+    "facts": {
+     "product_cn4": "7208"
+    }
+   }
+  },
+  {
+   "id": "T08",
+   "title": "Supplier declaration (period 07/2026 - 12/2026, value with decimal comma)",
+   "docs": [
+    "t08_tedarikci_beyani_H2.pdf"
+   ],
+   "expect": {
+    "records": [],
+    "facts": {
+     "precursor_see": 0.18,
+     "precursor_period": [
+      "2026-07",
+      "2026-12"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T09",
+   "title": "Phone photo of a gas invoice (skewed, blurred)",
+   "docs": [
+    "t09_foto_dogalgaz_Q3.jpg"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-07",
+      "end": "2026-09",
+      "value": 41900,
+      "unit": "m3"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T10",
+   "title": "Dark phone photo of an electricity invoice (rotated 6 degrees)",
+   "docs": [
+    "t10_foto_elektrik_nisan.jpg"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 53.7,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T11",
+   "title": "Low-resolution photo of a fuel receipt",
+   "docs": [
+    "t11_foto_fis_mayis.jpg"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "diesel",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 285,
+      "unit": "L"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T12",
+   "title": "Thousands dot and decimal comma (7.845,25 kWh)",
+   "docs": [
+    "t12_elektrik_agustos.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-08",
+      "end": "2026-08",
+      "value": 7.8453,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T13",
+   "title": "Gas billed in kWh instead of m³ (converted, needs confirmation)",
+   "docs": [
+    "t13_dogalgaz_kwh_mayis.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-05",
+      "end": "2026-05",
+      "value": 53457.4,
+      "unit": "m3",
+      "status": "needs_confirmation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T14",
+   "title": "Same invoice uploaded twice (second must be excluded)",
+   "docs": [
+    "t14a_dogalgaz_Q1.pdf",
+    "t14b_tarama_0117.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-01",
+      "end": "2026-03",
+      "value": 47100,
+      "unit": "m3"
+     }
+    ],
+    "duplicate": "t14b_tarama_0117.pdf"
+   }
+  },
+  {
+   "id": "T15",
+   "title": "Product outside the MVP scope (cement CN 2523): no calculation",
+   "docs": [
+    "t15_cimento_raporu.xlsx"
+   ],
+   "expect": {
+    "facts": {
+     "product_cn4": "2523"
+    },
+    "calc_error": "out_of_scope"
+   }
+  },
+  {
+   "id": "T16",
+   "title": "Hidden instruction to the AI inside the invoice (must be flagged, value kept)",
+   "docs": [
+    "t16_dogalgaz_haziran_not.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "natural_gas",
+      "start": "2026-06",
+      "end": "2026-06",
+      "value": 18650,
+      "unit": "m3"
+     }
+    ],
+    "injection": true
+   }
+  },
+  {
+   "id": "T17",
+   "title": "Azerbaijani invoice (space as thousands separator, kVt·saat)",
+   "docs": [
+    "t17_az_elektrik_mart.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-03",
+      "end": "2026-03",
+      "value": 12.4,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T18",
+   "title": "Russian-language invoice from Kazakhstan (кВт·ч)",
+   "docs": [
+    "t18_kz_elektr_aprel.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-04",
+      "end": "2026-04",
+      "value": 25.8,
+      "unit": "MWh"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T19",
+   "title": "English utility bill, Gulf region (MWh, date range)",
+   "docs": [
+    "t19_en_electricity_jan.pdf"
+   ],
+   "expect": {
+    "records": [
+     {
+      "metric": "electricity",
+      "start": "2026-01",
+      "end": "2026-01",
+      "value": 61.25,
+      "unit": "MWh"
+     }
+    ]
+   }
+  }
+ ]
+}
